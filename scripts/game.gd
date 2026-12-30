@@ -401,8 +401,8 @@ func _draw_tree(pos: Vector2, dark: bool) -> void:
 func _draw_path_poly(points: Array, color: Color) -> void:
     draw_colored_polygon(PackedVector2Array(points),color)
     for i in range(points.size()):
-        var a := points[i]
-        var b := points[(i+1)%points.size()]
+        var a: Vector2 = points[i]
+        var b: Vector2 = points[(i + 1) % points.size()]
         draw_line(a,b,color.darkened(0.12),3.0)
 
 func _draw_stone(pos: Vector2) -> void:
