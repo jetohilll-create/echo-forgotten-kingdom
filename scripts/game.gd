@@ -3,6 +3,7 @@ extends Node2D
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
 const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.svg")
 const ENEMY_SPRITE_ATLAS := preload("res://assets/enemy_sprite_atlas.svg")
+const NPC_SPRITE_ATLAS := preload("res://assets/npc_sprite_atlas.svg")
 const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
@@ -474,16 +475,13 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # Environment artwork is sampled from the shared pixel sprite atlas.
-    # Each 4x4 atlas cell is enlarged with nearest-neighbour filtering to the 32px world grid.
+    # Only ground tiles are used as the base layer. Object atlas cells belong to object passes.
     var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
-    var cols := 12
-    var rows := 8
     for y in range(size.y):
         for x in range(size.x):
-            var seed := posmod(x * 17 + y * 29 + x * y * 3, cols * rows)
-            var cell := Vector2i(seed % cols, int(seed / cols))
-            _draw_env_cell(cell, Vector2(x * TILE, y * TILE), Vector2(TILE, TILE))
+            var variant := posmod(x * 7 + y * 11 + x * y, 5)
+            var cell_x := [0,1,5,6,7][variant]
+            _draw_env_cell(Vector2i(cell_x,0), Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
 
 func _draw_village() -> void:
     # Main village plan: connected lanes, a central square and small residential yards.
@@ -647,7 +645,7 @@ func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     _draw_env_cell(Vector2i(4,5), pos + Vector2(92,24), Vector2(24,24))
 
 func _draw_tree(pos: Vector2, dark: bool) -> void:
-    var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 5)
+    var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 4)
     var cell := Vector2i(variant, 6)
     var tint := Color("#c5d4b0") if dark else Color.WHITE
     # Atlas tree sprites include their trunks, foliage clusters and baked pixel shading.
@@ -859,9 +857,23 @@ func _draw_people() -> void:
             "scout": tint = Color("#9dbb91")
             "hermit": tint = Color("#c6a17b")
             "guardian": tint = Color("#c8c8b7")
-        var frame := int(floor(world_time * 1.5 + float(i))) % ARDEN_WALK_TEXTURES.size()
-        draw_texture_rect(ARDEN_WALK_TEXTURES[frame], Rect2(p + Vector2(-16,-20),Vector2(48,54)), false, tint)
-        draw_string(ThemeDB.fallback_font, p + Vector2(-18,-24), npc.name, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color("#f4e5bf"))
+        var npc_cell := 0
+        match npc.kind:
+            "mayor": npc_cell = 0
+            "merchant": npc_cell = 1
+            "eira": npc_cell = 2
+            "farmer": npc_cell = 3
+            "flower": npc_cell = 4
+            "child": npc_cell = 5
+            "guard": npc_cell = 6
+            "guide": npc_cell = 7
+            "scout": npc_cell = 8
+            "hermit": npc_cell = 9
+            "guardian": npc_cell = 10
+        var bob := absf(sin(phase * 2.0)) * 1.5
+        var npc_source := Rect2((npc_cell % 4) * 64, int(npc_cell / 4) * 72, 64, 72)
+        draw_texture_rect_region(NPC_SPRITE_ATLAS, Rect2(p + Vector2(-16,-28+bob),Vector2(48,54)), npc_source, tint, false)
+        draw_string(ThemeDB.fallback_font, p + Vector2(-18,-31+bob), npc.name, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color("#f4e5bf"))
 func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, residents: Array) -> Vector2:
     var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else (Vector2(RUINS_SIZE * TILE) if zone == "ruins" else Vector2(FOREST_SIZE * TILE))
     var candidate := origin + offset
