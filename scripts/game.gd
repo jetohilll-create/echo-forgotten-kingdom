@@ -26,6 +26,8 @@ var enemy_charge_min := 8
 var enemy_charge_max := 11
 var enemy_gold_reward := 8
 var enemy_exp_reward := 18
+var enemy_charge_interval := 3
+var encounter_armed := true
 var enemy_turn := 0
 var arden_level := 1
 var arden_exp := 0
@@ -92,7 +94,12 @@ func _move_player(delta: float) -> void:
         var candidate := player_pos + direction * PLAYER_SPEED * delta
         if not _blocked(candidate):
             player_pos = candidate
-        if zone == "forest" and quest_stage >= 1 and player_pos.distance_to(Vector2(20*TILE, 6*TILE)) < 28:
+    if zone == "forest":
+        var encounter_distance := player_pos.distance_to(Vector2(20*TILE, 6*TILE))
+        if encounter_distance > 88.0:
+            encounter_armed = true
+        elif quest_stage >= 1 and encounter_armed and encounter_distance < 28.0 and not in_battle:
+            encounter_armed = false
             _start_battle()
 
 func _blocked(pos: Vector2) -> bool:
@@ -232,6 +239,7 @@ func _start_battle() -> void:
         enemy_charge_max = 11
         enemy_gold_reward = 8
         enemy_exp_reward = 18
+        enemy_charge_interval = 3
         battle_log = "Лесной слизень выпрыгивает из травы! Твой ход."
     else:
         var encounter := randi_range(0, 1)
@@ -245,6 +253,7 @@ func _start_battle() -> void:
             enemy_charge_max = 12
             enemy_gold_reward = 12
             enemy_exp_reward = 25
+            enemy_charge_interval = 2
             battle_log = "Из-под корней выбирается мшистый жук! Твой ход."
         else:
             enemy_kind = "wisp"
@@ -256,6 +265,7 @@ func _start_battle() -> void:
             enemy_charge_max = 13
             enemy_gold_reward = 10
             enemy_exp_reward = 22
+            enemy_charge_interval = 4
             battle_log = "Между деревьями вспыхивает терновый огонёк! Твой ход."
     enemy_hp = enemy_max_hp
 
@@ -317,7 +327,7 @@ func _battle_action(action: String) -> void:
         incoming = randi_range(enemy_charge_min, enemy_charge_max)
         enemy_message = "Жук бросается всем телом!" if enemy_kind == "beetle" else ("Огонёк выпускает терновый импульс!" if enemy_kind == "wisp" else "Слизень выпускает заряженный плевок!")
         enemy_charge = false
-    elif enemy_turn % 3 == 0:
+    elif enemy_turn % enemy_charge_interval == 0:
         enemy_charge = true
         enemy_message = "Жук пригибается и готовится к рывку!" if enemy_kind == "beetle" else ("Огонёк мерцает, собирая энергию!" if enemy_kind == "wisp" else "Слизень раздувается и готовит сильную атаку!")
         incoming = 0
