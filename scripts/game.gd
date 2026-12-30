@@ -1,6 +1,7 @@
 extends Node2D
 
 const ARDEN_WALK_ATLAS := preload("res://assets/arden_walk_atlas.png")
+const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.png")
 const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
@@ -467,42 +468,19 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # Modular 32px ground tiles: restrained palette, crisp pixel clusters and deterministic variation.
+    # Environment artwork is sampled from the shared pixel sprite atlas.
+    # Each 4x4 atlas cell is enlarged with nearest-neighbour filtering to the 32px world grid.
     var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
-    var base := Color("#78995c") if zone == "village" else (Color("#77745d") if zone == "ruins" else Color("#496f4d"))
-    var mid := Color("#86a566") if zone == "village" else (Color("#8d876a") if zone == "ruins" else Color("#557b50"))
-    var dark := Color("#58794d") if zone == "village" else (Color("#4b5148") if zone == "ruins" else Color("#385d43"))
+    var cols := 12
+    var rows := 8
     for y in range(size.y):
         for x in range(size.x):
-            var p := Vector2(x*TILE,y*TILE)
-            var h := posmod(x*37+y*71+x*y*3, 23)
-            var c := base
-            if h in [0, 8, 17]: c = mid
-            elif h in [3, 12, 20]: c = dark
-            draw_rect(Rect2(p,Vector2(TILE,TILE)),c)
-            # Tiny stepped highlights/shadows read as pixel clusters, not noise.
-            if h in [1, 7, 14]:
-                draw_rect(Rect2(p+Vector2(5+(x%3)*5,7+(y%3)*4),Vector2(5,3)),Color("#a8bd79",0.78))
-                draw_rect(Rect2(p+Vector2(9+(x%2)*7,11+(y%2)*5),Vector2(3,2)),Color("#c1cb83",0.62))
-            elif h in [4, 10, 18]:
-                draw_rect(Rect2(p+Vector2(7,20),Vector2(8,3)),Color("#3d6545",0.68))
-                draw_rect(Rect2(p+Vector2(12,17),Vector2(3,3)),Color("#65864e",0.8))
-            elif h == 6:
-                draw_rect(Rect2(p+Vector2(22,8),Vector2(4,4)),Color("#d1c17a",0.7))
-                draw_rect(Rect2(p+Vector2(19,12),Vector2(3,3)),Color("#9caf68",0.8))
-            # Occasional tiny flowers and clover patches.
-            if posmod(x*11+y*19, 47) == 0:
-                draw_rect(Rect2(p+Vector2(13,13),Vector2(3,3)),Color("#e7c56e"))
-                draw_rect(Rect2(p+Vector2(10,16),Vector2(3,3)),Color("#d77b79"))
-                draw_rect(Rect2(p+Vector2(16,16),Vector2(3,3)),Color("#d77b79"))
-    # Scattered grass blades are sparse and sit within their own tile.
-    for y in range(1,size.y-1):
-        for x in range(1,size.x-1):
-            if posmod(x*17+y*29, 31) == 0:
-                var p := Vector2(x*TILE+16,y*TILE+20)
-                draw_line(p,p+Vector2(-4,-7),Color("#a6bd72"),2.0)
-                draw_line(p,p+Vector2(1,-9),Color("#c0ca7e"),2.0)
-                draw_line(p,p+Vector2(5,-6),Color("#91aa65"),2.0)
+            var seed := posmod(x * 17 + y * 29 + x * y * 3, cols * rows)
+            var sx := (seed % cols) * 4
+            var sy := int(seed / cols) * 4
+            var src := Rect2(sx, sy, 4, 4)
+            var dst := Rect2(Vector2(x * TILE, y * TILE), Vector2(TILE, TILE))
+            draw_texture_rect_region(ENVIRONMENT_ATLAS, dst, src, Color.WHITE, false)
 
 func _draw_village() -> void:
     # Main village plan: connected lanes, a central square and small residential yards.
