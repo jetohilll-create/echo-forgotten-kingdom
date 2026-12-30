@@ -273,25 +273,27 @@ func _draw_ground() -> void:
 func _draw_village() -> void:
     # Main village plan: connected lanes, a central square and small residential yards.
     # The paths are deliberately narrower than the old empty cross-shaped roads.
+    # Narrow, gently bending village lanes with irregular grassy shoulders.
     _draw_path_poly([
-        Vector2(380,0), Vector2(500,0), Vector2(500,310), Vector2(550,360),
-        Vector2(550,500), Vector2(510,560), Vector2(500,960), Vector2(380,960),
-        Vector2(390,560), Vector2(335,520), Vector2(335,380), Vector2(380,330)
+        Vector2(398,0), Vector2(478,0), Vector2(478,310), Vector2(526,360),
+        Vector2(526,500), Vector2(490,552), Vector2(480,960), Vector2(396,960),
+        Vector2(406,552), Vector2(366,516), Vector2(366,380), Vector2(398,330)
     ], Color("#b99a70"))
     _draw_path_poly([
-        Vector2(0,420), Vector2(1280,420), Vector2(1280,520), Vector2(0,520)
+        Vector2(0,438), Vector2(1280,438), Vector2(1280,506), Vector2(0,506)
     ], Color("#b99a70"))
+    # The market square is a compact open plaza, not a second oversized road.
     _draw_path_poly([
-        Vector2(540,370), Vector2(930,370), Vector2(960,400), Vector2(960,570),
-        Vector2(920,600), Vector2(540,560)
+        Vector2(526,388), Vector2(920,388), Vector2(948,414), Vector2(948,548),
+        Vector2(916,574), Vector2(526,548)
     ], Color("#c5a77c"))
-    # Path wear, stepping stones and grass margins.
-    for i in range(22):
-        var x := 30.0 + float((i * 83) % 1190)
-        var y := 432.0 + float((i * 29) % 72)
-        draw_rect(Rect2(x,y,7,3),Color("#8f7658",0.55))
-    for p in [Vector2(350,335),Vector2(520,330),Vector2(520,555),Vector2(345,555),
-        Vector2(930,430),Vector2(930,520),Vector2(250,420),Vector2(670,420)]:
+    # Fine worn marks follow the lane; a few stones soften the hard edges.
+    for i in range(28):
+        var x := 24.0 + float((i * 79) % 1220)
+        var y := 444.0 + float((i * 23) % 48)
+        draw_rect(Rect2(x,y,5+(i%3)*2,2),Color("#8f7658",0.48))
+    for p in [Vector2(378,345),Vector2(493,330),Vector2(498,548),Vector2(370,548),
+        Vector2(922,420),Vector2(922,520),Vector2(250,438),Vector2(670,438)]:
         _draw_stone(p)
 
     # Distinct homes with porches, chimneys, window light and small gardens.
