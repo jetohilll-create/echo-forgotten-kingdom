@@ -484,11 +484,18 @@ func _draw_lamp(pos: Vector2) -> void:
     draw_rect(Rect2(pos+Vector2(6,3),Vector2(13,3)),Color("#493526"))
 
 func _draw_bush(pos: Vector2) -> void:
-    draw_rect(Rect2(pos+Vector2(4,10),Vector2(34,20)),Color("#355f42"))
-    draw_rect(Rect2(pos,Vector2(25,20)),Color("#4f824e"))
-    draw_rect(Rect2(pos+Vector2(19,3),Vector2(24,22)),Color("#639252"))
-    for i in range(3):
-        draw_rect(Rect2(pos+Vector2(7+i*10,8+(i%2)*5),Vector2(4,4)),Color("#b65d5c"))
+    # Compact layered shrub with stepped foliage and small berry pixels.
+    draw_rect(Rect2(pos+Vector2(3,19),Vector2(39,9)),Color(0.08,0.12,0.08,0.20))
+    draw_rect(Rect2(pos+Vector2(4,10),Vector2(33,18)),Color("#355f42"))
+    draw_rect(Rect2(pos+Vector2(1,7),Vector2(18,16)),Color("#477b4b"))
+    draw_rect(Rect2(pos+Vector2(13,1),Vector2(22,21)),Color("#56884e"))
+    draw_rect(Rect2(pos+Vector2(28,8),Vector2(17,17)),Color("#416f46"))
+    draw_rect(Rect2(pos+Vector2(7,6),Vector2(10,8)),Color("#6b9855"))
+    draw_rect(Rect2(pos+Vector2(20,4),Vector2(9,7)),Color("#79a45c"))
+    draw_rect(Rect2(pos+Vector2(31,12),Vector2(8,6)),Color("#65904f"))
+    for berry in [Vector2(10,17),Vector2(25,14),Vector2(34,18)]:
+        draw_rect(Rect2(pos+berry,Vector2(3,3)),Color("#d77b79"))
+    draw_rect(Rect2(pos+Vector2(15,22),Vector2(4,2)),Color("#a9bd73"))
 
 func _draw_fence_rect(area: Rect2) -> void:
     var step := 18.0
@@ -527,11 +534,20 @@ func _draw_pot(pos: Vector2, flower: Color) -> void:
     draw_rect(Rect2(pos+Vector2(7,-12),Vector2(3,8)),Color("#57884b"))
 
 func _draw_pond(pos: Vector2, size: Vector2) -> void:
-    _draw_ellipse(pos+Vector2(5,7),size,Color("#607e55"))
+    # Irregular stepped shoreline, shallow rim and layered water highlights.
+    _draw_ellipse(pos+Vector2(7,9),size+Vector2(16,12),Color("#536f4b"))
+    _draw_ellipse(pos+Vector2(3,5),size+Vector2(8,6),Color("#8b8b62"))
     _draw_ellipse(pos,size,Color("#477f91"))
-    _draw_ellipse(pos+Vector2(18,12),size*Vector2(0.55,0.42),Color("#5d9caf"))
-    draw_line(pos+Vector2(18,22),pos+Vector2(65,18),Color("#a4d0c8"),3.0)
-    draw_line(pos+Vector2(50,43),pos+Vector2(88,40),Color("#a4d0c8"),2.0)
+    _draw_ellipse(pos+Vector2(12,7),size*Vector2(0.72,0.62),Color("#528fa0"))
+    _draw_ellipse(pos+Vector2(20,13),size*Vector2(0.42,0.30),Color("#609eaa"))
+    # Pixel-like ripples and reflected sky.
+    draw_rect(Rect2(pos+Vector2(size.x*0.18,size.y*0.28),Vector2(27,4)),Color("#b2d8ca"))
+    draw_rect(Rect2(pos+Vector2(size.x*0.52,size.y*0.43),Vector2(18,3)),Color("#a8d0c4"))
+    draw_rect(Rect2(pos+Vector2(size.x*0.34,size.y*0.68),Vector2(12,3)),Color("#3f788b"))
+    # Reeds at the edge, never across the water centre.
+    for reed in [Vector2(-4,size.y*0.35),Vector2(size.x-8,size.y*0.56),Vector2(size.x*0.22,size.y-5)]:
+        draw_line(pos+reed,pos+reed+Vector2(-2,-13),Color("#66884d"),3.0)
+        draw_rect(Rect2(pos+reed+Vector2(-4,-15),Vector2(4,3)),Color("#b59a58"))
 
 func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
     draw_colored_polygon(PackedVector2Array([
@@ -572,9 +588,14 @@ func _draw_stall(pos: Vector2) -> void:
     draw_rect(Rect2(pos+Vector2(8,15),Vector2(56,8)),Color("#d5bd79"))
 
 func _draw_flowers(pos: Vector2) -> void:
+    # Small readable flower clump: stems, leaves and varied blossoms.
     for i in range(5):
-        var p := pos + Vector2((i%3)*8,(i/3)*9)
-        draw_rect(Rect2(p,Vector2(5,5)),[Color("#e7c56e"),Color("#d77b79"),Color("#a9c5d0")][i%3])
+        var p := pos + Vector2((i%3)*9,(i/3)*10)
+        var petal := [Color("#e7c56e"),Color("#d77b79"),Color("#a9c5d0"),Color("#d8c4e7"),Color("#f0d7a1")][i]
+        draw_line(p+Vector2(3,7),p+Vector2(3,14),Color("#547d49"),2.0)
+        draw_rect(Rect2(p+Vector2(-2,10),Vector2(5,2)),Color("#719652"))
+        draw_rect(Rect2(p+Vector2(1,1),Vector2(5,5)),petal)
+        draw_rect(Rect2(p+Vector2(3,3),Vector2(2,2)),Color("#72543a"))
 
 func _draw_people() -> void:
     var list := npcs if zone == "village" else forest_npcs
