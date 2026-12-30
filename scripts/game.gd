@@ -2,6 +2,7 @@ extends Node2D
 
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
 const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.svg")
+const ENEMY_SPRITE_ATLAS := preload("res://assets/enemy_sprite_atlas.svg")
 const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
@@ -993,85 +994,23 @@ func _draw_battle(view: Vector2) -> void:
         enemy_lunge = -24.0
     slime_y += enemy_bob
     var slime_size := Vector2(100,60) * slime_scale
-    if enemy_kind == "slime":
-        draw_rect(Rect2(slime_x+enemy_lunge,slime_y+60-slime_size.y,slime_size.x,slime_size.y),Color("#d8cf42"))
-        draw_rect(Rect2(slime_x+30+enemy_lunge,slime_y+5,10,10),Color("#17231e"))
-        draw_rect(Rect2(slime_x+68+enemy_lunge,slime_y+5,10,10),Color("#17231e"))
-        draw_rect(Rect2(slime_x+24+enemy_lunge,slime_y+30,52,5),Color("#9a8d31"))
-    elif enemy_kind == "beetle":
-        draw_rect(Rect2(slime_x+8+enemy_lunge,slime_y+12,84,48),Color("#426b43"))
-        draw_rect(Rect2(slime_x+17+enemy_lunge,slime_y+4,66,48),Color("#628b4d"))
-        draw_rect(Rect2(slime_x+27,slime_y+17,10,9),Color("#f0d47a"))
-        draw_rect(Rect2(slime_x+64,slime_y+17,10,9),Color("#f0d47a"))
-        draw_rect(Rect2(slime_x+3,slime_y+43,22,8),Color("#344c36"))
-        draw_rect(Rect2(slime_x+75,slime_y+43,22,8),Color("#344c36"))
-        draw_line(Vector2(slime_x+31,slime_y+7),Vector2(slime_x+50,slime_y-5),Color("#b0c477"),4.0)
-        draw_line(Vector2(slime_x+69,slime_y+7),Vector2(slime_x+52,slime_y-5),Color("#b0c477"),4.0)
-    elif enemy_kind == "guardian":
-        # Страж Печати: one fixed silhouette and stable stone anatomy.
-        # Only the right arm changes pose while charging and during the slam.
-        var guardian_x := slime_x - 24.0 + enemy_lunge
-        var guardian_y := slime_y - 58.0
-        var guardian_raise := 0.0
-        var guardian_slam := battle_anim_time > 0.0 and battle_anim_kind == "enemy_blast"
-        if enemy_charge:
-            guardian_raise = 18.0 + sin(world_time * 8.0) * 2.0
-        elif guardian_slam:
-            guardian_raise = -12.0
-        # Ground shadow and two planted stone feet.
-        draw_colored_polygon(PackedVector2Array([Vector2(guardian_x+12,guardian_y+145),Vector2(guardian_x+28,guardian_y+137),Vector2(guardian_x+122,guardian_y+137),Vector2(guardian_x+138,guardian_y+145),Vector2(guardian_x+122,guardian_y+153),Vector2(guardian_x+28,guardian_y+153)]),Color("#17211d",0.58))
-        draw_rect(Rect2(guardian_x+39,guardian_y+111,31,29),Color("#4d4a4b"))
-        draw_rect(Rect2(guardian_x+84,guardian_y+111,31,29),Color("#4d4a4b"))
-        draw_rect(Rect2(guardian_x+35,guardian_y+128,38,13),Color("#81796d"))
-        draw_rect(Rect2(guardian_x+81,guardian_y+128,38,13),Color("#81796d"))
-        draw_rect(Rect2(guardian_x+42,guardian_y+113,25,5),Color("#b2a18a"))
-        draw_rect(Rect2(guardian_x+88,guardian_y+113,25,5),Color("#b2a18a"))
-        # Torso is a fixed broad silhouette; layered plates keep the same proportions in every pose.
-        draw_rect(Rect2(guardian_x+35,guardian_y+48,84,70),Color("#514d4d"))
-        draw_rect(Rect2(guardian_x+39,guardian_y+44,76,68),Color("#81786c"))
-        draw_rect(Rect2(guardian_x+46,guardian_y+52,62,54),Color("#a49a85"))
-        draw_rect(Rect2(guardian_x+48,guardian_y+58,25,18),Color("#bcb09a"))
-        draw_rect(Rect2(guardian_x+80,guardian_y+57,23,17),Color("#6b655f"))
-        draw_rect(Rect2(guardian_x+49,guardian_y+84,54,23),Color("#625c57"))
-        # Chest seal remains centered and identical in every frame.
-        draw_rect(Rect2(guardian_x+70,guardian_y+75,16,16),Color("#d58a32"))
-        draw_rect(Rect2(guardian_x+73,guardian_y+78,10,10),Color("#ffcf62"))
-        draw_rect(Rect2(guardian_x+76,guardian_y+80,4,6),Color("#fff0a6"))
-        # Head and hood: fixed mask, eye spacing and moss placement.
-        draw_rect(Rect2(guardian_x+53,guardian_y+15,49,42),Color("#514c4b"))
-        draw_rect(Rect2(guardian_x+58,guardian_y+12,39,39),Color("#a69b87"))
-        draw_rect(Rect2(guardian_x+63,guardian_y+20,29,25),Color("#272a29"))
-        draw_rect(Rect2(guardian_x+66,guardian_y+29,8,6),Color("#ffbd4f"))
-        draw_rect(Rect2(guardian_x+81,guardian_y+29,8,6),Color("#ffbd4f"))
-        draw_rect(Rect2(guardian_x+67,guardian_y+30,4,3),Color("#fff0a6"))
-        draw_rect(Rect2(guardian_x+82,guardian_y+30,4,3),Color("#fff0a6"))
-        draw_rect(Rect2(guardian_x+57,guardian_y+10,11,7),Color("#d1c09b"))
-        draw_rect(Rect2(guardian_x+82,guardian_y+9,12,8),Color("#c6b28d"))
-        # Moss tufts are anchored to the same shoulder and crown positions.
-        draw_rect(Rect2(guardian_x+43,guardian_y+18,18,7),Color("#6f8b42"))
-        draw_rect(Rect2(guardian_x+47,guardian_y+12,15,8),Color("#91a94d"))
-        draw_rect(Rect2(guardian_x+92,guardian_y+17,13,6),Color("#6f8b42"))
-        draw_rect(Rect2(guardian_x+99,guardian_y+13,9,7),Color("#91a94d"))
-        # Left arm stays planted; right arm pivots around a fixed shoulder socket.
-        draw_rect(Rect2(guardian_x+12,guardian_y+57,35,48),Color("#514d4d"))
-        draw_rect(Rect2(guardian_x+16,guardian_y+53,31,43),Color("#958a79"))
-        draw_rect(Rect2(guardian_x+18,guardian_y+60,22,25),Color("#b3a58e"))
-        var right_arm_y := guardian_y + 52.0 - guardian_raise
-        draw_rect(Rect2(guardian_x+103, right_arm_y, 34, 48),Color("#514d4d"))
-        draw_rect(Rect2(guardian_x+106, right_arm_y-4, 30, 43),Color("#938777"))
-        draw_rect(Rect2(guardian_x+110, right_arm_y+4, 21, 25),Color("#b6a58d"))
-        draw_rect(Rect2(guardian_x+112, right_arm_y+26, 22, 18),Color("#756b60"))
-        # Small cracks and stone facets add readable pixel detail without changing the model.
-        draw_line(Vector2(guardian_x+48,guardian_y+94),Vector2(guardian_x+56,guardian_y+101),Color("#d0bd9b"),2.0)
-        draw_line(Vector2(guardian_x+100,guardian_y+93),Vector2(guardian_x+106,guardian_y+99),Color("#d0bd9b"),2.0)
-        draw_rect(Rect2(guardian_x+31,guardian_y+48,8,6),Color("#6e8742"))
-        draw_rect(Rect2(guardian_x+26,guardian_y+54,9,5),Color("#91a94d"))
-    else:
-        var wisp_y := slime_y + sin(world_time*4.0)*7.0
-        draw_colored_polygon(PackedVector2Array([Vector2(slime_x+50,wisp_y-8),Vector2(slime_x+88,wisp_y+25),Vector2(slime_x+72,wisp_y+62),Vector2(slime_x+28,wisp_y+62),Vector2(slime_x+12,wisp_y+25)]),Color("#9b75c6"))
-        draw_circle(Vector2(slime_x+38,wisp_y+24),5.0,Color("#f8e9b0"))
-        draw_circle(Vector2(slime_x+63,wisp_y+24),5.0,Color("#f8e9b0"))
-        draw_rect(Rect2(slime_x+42,wisp_y+42,18,4),Color("#543d70"))
+    # Enemies use dedicated atlas cells; animation changes scale/offset without redrawing anatomy.
+    var enemy_cell := 0
+    match enemy_kind:
+        "slime": enemy_cell = 0
+        "beetle": enemy_cell = 1
+        "guardian": enemy_cell = 2
+        "wisp": enemy_cell = 3
+    var enemy_width := 112.0
+    var enemy_height := 112.0
+    if enemy_kind == "guardian":
+        enemy_width = 142.0
+        enemy_height = 142.0
+    elif enemy_kind == "wisp":
+        enemy_width = 100.0
+        enemy_height = 112.0
+    var enemy_rect := Rect2(slime_x + enemy_lunge - (enemy_width - 100.0) * 0.5, slime_y + 60.0 - enemy_height, enemy_width * slime_scale, enemy_height * slime_scale)
+    draw_texture_rect_region(ENEMY_SPRITE_ATLAS, enemy_rect, Rect2(enemy_cell * 128, 0, 128, 128), Color.WHITE, false)
     if battle_flash > 0.0:
         draw_rect(Rect2(slime_x-8,slime_y-8,116,76),Color("#fff1a8",0.32))
     # Impact feedback: expanding shock ring and directional sparks.
