@@ -18,6 +18,10 @@ var companion_eira := false
 var in_battle := false
 var enemy_hp := 24
 var enemy_turn := 0
+var arden_level := 1
+var arden_exp := 0
+var exp_to_next := 30
+var guarding := false
 var message := "Ты прибыл в Лунный Ручей. Поговори с Мэрой у колодца."
 var dialog_open := false
 var dialog_text := ""
@@ -147,6 +151,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
             _battle_action("potion")
         elif event.keycode == KEY_2 and in_battle:
             _battle_action("guard")
+        elif event.keycode == KEY_3 and in_battle:
+            _battle_action("heavy")
+        elif event.keycode == KEY_4 and in_battle:
+            _battle_action("combo")
         elif event.keycode == KEY_ESCAPE:
             if dialog_open: dialog_open = false
             elif in_battle: in_battle = false
@@ -194,35 +202,85 @@ func _start_battle() -> void:
     in_battle = true
     enemy_hp = 24
     enemy_turn = 0
-    battle_log = "Лесной слизень выпрыгивает из травы!"
+    guarding = false
+    battle_log = "Лесной слизень выпрыгивает из травы! Твой ход."
 
 func _battle_action(action: String) -> void:
-    if not in_battle: return
-    if action == "potion" and potions > 0:
-        potions -= 1
-        hp = mini(max_hp, hp + 12)
-        battle_log = "Арден использует зелье и восстанавливает здоровье."
-    elif action == "guard":
-        battle_log = "Арден принимает защитную стойку."
-    else:
-        var damage := randi_range(5, 8)
-        enemy_hp = maxi(0, enemy_hp - damage)
-        battle_log = "Арден атакует кулаком: %d урона." % damage
-    if enemy_hp <= 0:
-        in_battle = false
-        quest_stage = 2
-        gold += 8
-        message = "Слизень побеждён! Вернись к Мэре."
+    if not in_battle:
         return
+    var damage := 0
+    var action_text := ""
+    match action:
+        "hit":
+            damage = randi_range(5, 8) + arden_level - 1
+            action_text = "Арден наносит удар кулаком: %d урона." % damage
+        "heavy":
+            if spirit < 3:
+                battle_log = "Недостаточно духа: сильный удар требует 3."
+                return
+            spirit -= 3
+            damage = randi_range(10, 14) + (arden_level - 1) * 2
+            action_text = "Сильный удар! %d урона." % damage
+        "combo":
+            if spirit < 5:
+                battle_log = "Недостаточно духа: Шквал требует 5."
+                return
+            spirit -= 5
+            for i in range(3):
+                damage += randi_range(4, 6) + arden_level - 1
+            action_text = "Шквал ударов: три попадания, %d урона." % damage
+        "potion":
+            if potions <= 0 or hp >= max_hp:
+                battle_log = "Зелье нельзя использовать сейчас."
+                return
+            potions -= 1
+            var restored := mini(12, max_hp - hp)
+            hp += restored
+            action_text = "Зелье восстановило %d HP." % restored
+        "guard":
+            guarding = true
+            action_text = "Арден защищается: следующий удар будет ослаблен."
+        _:
+            return
+
+    if action != "guard":
+        enemy_hp = maxi(0, enemy_hp - damage)
+    battle_log = action_text
+    if enemy_hp <= 0:
+        _win_battle()
+        return
+
     enemy_turn += 1
-    var incoming := randi_range(3, 5)
+    var incoming := randi_range(3, 6) + int(enemy_turn / 4)
+    if guarding:
+        incoming = maxi(1, int(ceil(float(incoming) * 0.35)))
+        guarding = false
+        battle_log += "\nЗащита снизила урон до %d." % incoming
+    else:
+        battle_log += "\nСлизень атакует: %d урона." % incoming
     hp = maxi(0, hp - incoming)
-    battle_log += "\nСлизень атакует: %d урона." % incoming
     if hp <= 0:
         hp = max_hp
         in_battle = false
         player_pos = Vector2(9*TILE, 10*TILE)
-        message = "Арден пришёл в себя в деревне."
+        message = "Арден пришёл в себя в деревне. Здоровье восстановлено."
+
+func _win_battle() -> void:
+    in_battle = false
+    guarding = false
+    quest_stage = maxi(quest_stage, 2)
+    gold += 8
+    arden_exp += 18
+    var level_message := ""
+    if arden_exp >= exp_to_next:
+        arden_exp -= exp_to_next
+        arden_level += 1
+        exp_to_next = 30 + (arden_level - 1) * 20
+        max_hp += 5
+        hp = max_hp
+        spirit = mini(10, spirit + 2)
+        level_message = " Новый уровень! Арден достиг %d уровня." % arden_level
+    message = "Слизень побеждён! +8 золота, +18 опыта.%s Вернись к Мэре." % level_message
 
 func _draw() -> void:
     var view := get_viewport_rect().size
@@ -883,7 +941,7 @@ func _draw_arden() -> void:
 
 func _draw_hud(view: Vector2) -> void:
     draw_rect(Rect2(12,12,300,76),Color("#17231e",0.88))
-    draw_string(ThemeDB.fallback_font,Vector2(26,34),"АРДЕН  ·  Уровень 1",HORIZONTAL_ALIGNMENT_LEFT,280,16,Color("#f4e5bf"))
+    draw_string(ThemeDB.fallback_font,Vector2(26,34),"АРДЕН  ·  Уровень %d" % arden_level,HORIZONTAL_ALIGNMENT_LEFT,280,16,Color("#f4e5bf"))
     draw_string(ThemeDB.fallback_font,Vector2(26,56),"Здоровье %d/%d   Дух %d/%d" % [hp,max_hp,spirit,10],HORIZONTAL_ALIGNMENT_LEFT,280,13,Color("#e8d8b2"))
     draw_string(ThemeDB.fallback_font,Vector2(26,77),"Золото %d   Зелья %d" % [gold,potions],HORIZONTAL_ALIGNMENT_LEFT,280,12,Color("#e8d8b2"))
     draw_rect(Rect2(12,view.y-48,view.x-24,36),Color("#17231e",0.78))
@@ -917,16 +975,25 @@ func _draw_dialog(view: Vector2) -> void:
     draw_string(ThemeDB.fallback_font,Vector2(view.x-220,view.y-68),"E / Enter — продолжить",HORIZONTAL_ALIGNMENT_RIGHT,180,12,Color("#d5bd79"))
 
 func _draw_battle(view: Vector2) -> void:
-    draw_rect(Rect2(0,0,view.x,view.y),Color("#111b1c",0.96))
+    draw_rect(Rect2(0,0,view.x,view.y),Color("#111b1c",0.98))
     draw_rect(Rect2(0,view.y*0.48,view.x,view.y*0.52),Color("#304b3b"))
-    # Back-view Arden and a bright yellow slime.
+    # Arden is shown from behind; the slime faces him.
     draw_rect(Rect2(view.x*0.34,view.y*0.57,110,22),Color("#202c2a"))
     draw_rect(Rect2(view.x*0.36,view.y*0.50,76,105),Color("#34485d"))
     draw_rect(Rect2(view.x*0.39,view.y*0.42,40,50),Color("#d7ad8c"))
     draw_rect(Rect2(view.x*0.67,view.y*0.53,100,60),Color("#d8cf42"))
     draw_rect(Rect2(view.x*0.70,view.y*0.49,10,10),Color("#17231e"))
     draw_rect(Rect2(view.x*0.75,view.y*0.49,10,10),Color("#17231e"))
-    draw_rect(Rect2(24,view.y-160,view.x-48,130),Color("#17231e",0.94))
-    draw_string(ThemeDB.fallback_font,Vector2(44,view.y-130),"АРДЕН  HP %d/%d       ЛЕСНОЙ СЛИЗЕНЬ  HP %d/24" % [hp,max_hp,enemy_hp],HORIZONTAL_ALIGNMENT_LEFT,view.x-88,16,Color("#f4e5bf"))
-    draw_string(ThemeDB.fallback_font,Vector2(44,view.y-100),battle_log,HORIZONTAL_ALIGNMENT_LEFT,view.x-88,13,Color("#e8d8b2"))
-    draw_string(ThemeDB.fallback_font,Vector2(44,view.y-55),"E — Удар кулаком     1 — Зелье     2 — Защита",HORIZONTAL_ALIGNMENT_LEFT,view.x-88,14,Color("#f4e5bf"))
+    var py := view.y - 190.0
+    draw_rect(Rect2(18,py,view.x-36,172),Color("#17231e",0.96))
+    draw_string(ThemeDB.fallback_font,Vector2(34,py+25),
+        "АРДЕН  Ур.%d  HP %d/%d  Дух %d/10  Опыт %d/%d" % [arden_level,hp,max_hp,spirit,arden_exp,exp_to_next],
+        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,14,Color("#f4e5bf"))
+    draw_string(ThemeDB.fallback_font,Vector2(34,py+49),
+        "ЛЕСНОЙ СЛИЗЕНЬ  HP %d/24" % enemy_hp,
+        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,14,Color("#e5d28f"))
+    draw_string(ThemeDB.fallback_font,Vector2(34,py+78),battle_log,
+        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,13,Color("#e8d8b2"))
+    draw_string(ThemeDB.fallback_font,Vector2(34,py+139),
+        "E — Удар   1 — Зелье   2 — Защита   3 — Сильный удар   4 — Шквал",
+        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,12,Color("#f4e5bf"))
