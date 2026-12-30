@@ -510,9 +510,13 @@ func _draw_flowers(pos: Vector2) -> void:
 
 func _draw_people() -> void:
     var list := npcs if zone == "village" else forest_npcs
-    for npc in list:
-        var p: Vector2 = npc.pos
-        draw_rect(Rect2(p+Vector2(7,25),Vector2(18,5)),Color("#26352b"))
+    for i in range(list.size()):
+        var npc: Dictionary = list[i]
+        # Gentle idle motion gives the settlement a little life.
+        var phase := world_time*1.35 + float(i)*1.7
+        var bob := absf(sin(phase*2.0))*1.5
+        var p: Vector2 = npc.pos + Vector2(sin(phase)*5.0, cos(phase*0.7)*3.0)
+        draw_rect(Rect2(p+Vector2(5,25),Vector2(22,6)),Color("#26352b",0.38))
         var tint := Color("#5c8275")
         match npc.kind:
             "mayor": tint = Color("#557f76")
@@ -525,11 +529,14 @@ func _draw_people() -> void:
             "guide": tint = Color("#7e8754")
             "scout": tint = Color("#617b58")
             "hermit": tint = Color("#92704e")
-        draw_rect(Rect2(p+Vector2(7,10),Vector2(18,18)),tint)
-        draw_rect(Rect2(p+Vector2(9,0),Vector2(14,14)),Color("#e7bd98"))
-        draw_rect(Rect2(p+Vector2(8,0),Vector2(16,5)),Color("#543d31"))
-        draw_string(ThemeDB.fallback_font, p+Vector2(-7,-7), npc.name, HORIZONTAL_ALIGNMENT_LEFT, 72, 10, Color("#fff1cc"))
-
+        draw_rect(Rect2(p+Vector2(7,10+bob),Vector2(18,18)),tint.darkened(0.08))
+        draw_rect(Rect2(p+Vector2(9,bob),Vector2(14,14)),Color("#e7bd98"))
+        draw_rect(Rect2(p+Vector2(8,-1+bob),Vector2(16,6)),Color("#543d31"))
+        draw_rect(Rect2(p+Vector2(4,19+bob),Vector2(5,12)),tint.lightened(0.08))
+        draw_rect(Rect2(p+Vector2(23,19+bob),Vector2(5,12)),tint.darkened(0.12))
+        draw_rect(Rect2(p+Vector2(9,27+bob),Vector2(5,6)),Color("#4b3b32"))
+        draw_rect(Rect2(p+Vector2(19,27+bob),Vector2(5,6)),Color("#4b3b32"))
+        draw_string(ThemeDB.fallback_font,p+Vector2(-7,-8),npc.name,HORIZONTAL_ALIGNMENT_LEFT,80,10,Color("#fff1cc"))
 func _draw_arden() -> void:
     var p := player_pos
     draw_rect(Rect2(p+Vector2(7,33),Vector2(20,5)),Color("#26352b"))
