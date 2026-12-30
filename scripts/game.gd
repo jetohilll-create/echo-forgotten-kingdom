@@ -1,5 +1,6 @@
 extends Node2D
 
+const ARDEN_OVERWORLD_TEXTURE := preload("res://assets/arden_overworld.svg")
 const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
@@ -1109,13 +1110,10 @@ func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, reside
     return candidate
 
 func _draw_arden() -> void:
+    # Green-cloaked Arden sprite, anchored to the same 32px world tile.
+    # The source canvas is fixed at 48x64 so the silhouette never changes size.
     var p := player_pos
-    draw_rect(Rect2(p+Vector2(7,33),Vector2(20,5)),Color("#26352b"))
-    draw_rect(Rect2(p+Vector2(5,15),Vector2(24,22)),Color("#35465a"))
-    draw_rect(Rect2(p+Vector2(10,3),Vector2(14,16)),Color("#d7ad8c"))
-    draw_rect(Rect2(p+Vector2(8,1),Vector2(18,7)),Color("#4a352c"))
-    draw_rect(Rect2(p+Vector2(2,19),Vector2(7,18)),Color("#52627a"))
-    draw_rect(Rect2(p+Vector2(25,19),Vector2(7,18)),Color("#52627a"))
+    draw_texture_rect(ARDEN_OVERWORLD_TEXTURE, Rect2(p + Vector2(-8, -29), Vector2(48, 64)), false)
 
 func _draw_hud(view: Vector2) -> void:
     draw_rect(Rect2(12,12,300,76),Color("#17231e",0.88))
