@@ -1,12 +1,6 @@
 extends Node2D
 
-const ARDEN_OVERWORLD_TEXTURE := preload("res://assets/arden_overworld.svg")
-const ARDEN_WALK_TEXTURES := [
-    preload("res://assets/arden_walk_1.svg"),
-    preload("res://assets/arden_walk_2.svg"),
-    preload("res://assets/arden_walk_3.svg"),
-    preload("res://assets/arden_walk_4.svg")
-]
+const ARDEN_WALK_ATLAS := preload("res://assets/arden_walk_atlas.png")
 const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
@@ -1119,14 +1113,18 @@ func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, reside
     return candidate
 
 func _draw_arden() -> void:
-    # Four-step walk cycle: opposite arm/leg phases, fixed 48x64 canvas.
-    # The animation advances only while movement succeeds; idle uses the neutral pose.
-    var p := player_pos
-    var sprite: Texture2D = ARDEN_OVERWORLD_TEXTURE
+    # Real 4x4 Arden walk sheet: rows are down, left, right, up.
+    # Each atlas cell is 64x72; all frames share one fixed destination rectangle.
+    var frame := 0
     if player_moving:
-        var frame := int(floor(world_time * 8.0)) % ARDEN_WALK_TEXTURES.size()
-        sprite = ARDEN_WALK_TEXTURES[frame]
-    draw_texture_rect(sprite, Rect2(p + Vector2(-8, -29), Vector2(48, 64)), false)
+        frame = int(floor(world_time * 8.0)) % 4
+    var row := 0
+    if absf(facing.x) > absf(facing.y):
+        row = 1 if facing.x < 0.0 else 2
+    elif facing.y < 0.0:
+        row = 3
+    var source := Rect2(frame * 64, row * 72, 64, 72)
+    draw_texture_rect_region(ARDEN_WALK_ATLAS, Rect2(player_pos + Vector2(-16, -34), Vector2(64, 72)), source, Color.WHITE, false)
 
 func _draw_hud(view: Vector2) -> void:
     draw_rect(Rect2(12,12,300,76),Color("#17231e",0.88))
