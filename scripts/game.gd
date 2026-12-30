@@ -206,6 +206,14 @@ func _interact() -> void:
         zone = "village"
         player_pos = Vector2(37*TILE, 14*TILE)
         message = "Ты вернулся в Лунный Ручей."
+    elif zone == "forest" and player_pos.y < 48 and player_pos.x > 900 and quest_stage >= 4:
+        zone = "ruins"
+        player_pos = Vector2(19*TILE, 24*TILE)
+        message = "Глава I: Северные руины. Камни откликаются на присутствие Эйры."
+    elif zone == "ruins" and player_pos.y > (RUINS_SIZE.y*TILE-60):
+        zone = "forest"
+        player_pos = Vector2(33*TILE, 2*TILE)
+        message = "Ты вернулся к северной опушке."
 
 func _talk(npc: Dictionary) -> void:
     var name: String = npc.name
@@ -224,9 +232,17 @@ func _talk(npc: Dictionary) -> void:
     elif name == "Эйра":
         if quest_stage >= 3:
             companion_eira = true
+            quest_stage = maxi(quest_stage, 4)
             dialog_text = "Я обещала остаться в деревне, пока путь не станет безопаснее. Ты сдержал слово, Арден. Теперь я присоединяюсь к тебе. В руинах на севере скрыта история нашего королевства."
         else:
             dialog_text = "Руины на севере хранят старую тайну. Сначала помоги деревне и очисти восточную тропу."
+    elif name == "Эхо Стража":
+        if quest_stage == 4 and companion_eira:
+            dialog_text = "Два голоса звучат в унисон. Каменная печать вспыхивает, открывая проход глубже в руины. Древнее испытание пробуждено."
+            quest_stage = 5
+            message = "Печать пробуждена. Впереди — испытание древнего королевства."
+        else:
+            dialog_text = "Камень безмолвен. Здесь не хватает второго голоса."
     elif name == "Торен":
         dialog_text = "Я чиню снаряжение и продаю припасы. Когда соберёшь немного золота, загляни ко мне."
     elif name == "Орин":
@@ -972,6 +988,7 @@ func _draw_people() -> void:
             "guide": tint = Color("#7e8754")
             "scout": tint = Color("#617b58")
             "hermit": tint = Color("#92704e")
+            "guardian": tint = Color("#9b9b83")
         draw_rect(Rect2(p+Vector2(4,27),Vector2(24,6)),Color("#26352b",0.38))
         # Legs and boots remain visible below the tunic.
         draw_rect(Rect2(p+Vector2(9,27+bob),Vector2(7,8)),Color("#514033"))
@@ -1010,6 +1027,10 @@ func _draw_people() -> void:
             "guide", "scout":
                 draw_rect(Rect2(p+Vector2(8,12+bob),Vector2(18,4)),Color("#c5b27a"))
                 draw_rect(Rect2(p+Vector2(23,18+bob),Vector2(5,9)),Color("#6a5137"))
+            "guardian":
+                draw_rect(Rect2(p+Vector2(6,8+bob),Vector2(22,18)),Color("#9a9b88"))
+                draw_rect(Rect2(p+Vector2(10,-5+bob),Vector2(14,8)),Color("#b9b69a"))
+                draw_rect(Rect2(p+Vector2(12,15+bob),Vector2(12,4)),Color("#d5c68b"))
             "hermit":
                 draw_rect(Rect2(p+Vector2(6,7+bob),Vector2(22,6)),Color("#6b5039"))
                 draw_rect(Rect2(p+Vector2(9,-4+bob),Vector2(18,6)),Color("#806345"))
