@@ -16,6 +16,11 @@ const ARDEN_BATTLE_TEXTURES := [
     preload("res://assets/arden_battle_kick.svg")
 ]
 
+const ENV_CELL := 16
+func _draw_env_cell(cell: Vector2i, pos: Vector2, size: Vector2, tint: Color = Color.WHITE) -> void:
+    var source := Rect2(cell.x * ENV_CELL, cell.y * ENV_CELL, ENV_CELL, ENV_CELL)
+    draw_texture_rect_region(ENVIRONMENT_ATLAS, Rect2(pos, size), source, tint, false)
+
 var zone := "village"
 var player_pos := Vector2(9 * TILE, 10 * TILE)
 var facing := Vector2.DOWN
@@ -476,9 +481,9 @@ func _draw_ground() -> void:
     for y in range(size.y):
         for x in range(size.x):
             var seed := posmod(x * 17 + y * 29 + x * y * 3, cols * rows)
-            var sx := (seed % cols) * 4
-            var sy := int(seed / cols) * 4
-            var src := Rect2(sx, sy, 4, 4)
+            var sx := (seed % cols) * ENV_CELL
+            var sy := int(seed / cols) * ENV_CELL
+            var src := Rect2(sx, sy, ENV_CELL, ENV_CELL)
             var dst := Rect2(Vector2(x * TILE, y * TILE), Vector2(TILE, TILE))
             draw_texture_rect_region(ENVIRONMENT_ATLAS, dst, src, Color.WHITE, false)
 
@@ -636,137 +641,23 @@ func _draw_ruins() -> void:
     draw_circle(Vector2(615,390),8+sin(world_time*2.0)*2.0,Color("#d9e8bb",0.7))
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
-    # Shadow, timber frame and wall.
-    draw_rect(Rect2(pos+Vector2(5,76),Vector2(116,12)),Color(0.08,0.10,0.08,0.22))
-    draw_rect(Rect2(pos+Vector2(8,18),Vector2(104,62)),Color("#4a352b"))
-    draw_rect(Rect2(pos+Vector2(13,20),Vector2(94,55)),wall)
-    draw_rect(Rect2(pos+Vector2(13,20),Vector2(94,5)),wall.lightened(0.10))
-    # Roof layers and visible eaves.
-    draw_rect(Rect2(pos+Vector2(2,13),Vector2(116,12)),Color("#382820"))
-    draw_rect(Rect2(pos+Vector2(9,2),Vector2(102,18)),roof)
-    draw_rect(Rect2(pos+Vector2(16,-5),Vector2(88,10)),roof.lightened(0.08))
-    draw_rect(Rect2(pos+Vector2(18,28),Vector2(18,20)),Color("#5a3b2a"))
-    draw_rect(Rect2(pos+Vector2(21,31),Vector2(12,14)),Color("#9ed0c8"))
-    draw_rect(Rect2(pos+Vector2(78,28),Vector2(18,20)),Color("#5a3b2a"))
-    draw_rect(Rect2(pos+Vector2(81,31),Vector2(12,14)),Color("#9ed0c8"))
-    draw_rect(Rect2(pos+Vector2(48,43),Vector2(22,37)),Color("#513326"))
-    draw_rect(Rect2(pos+Vector2(56,57),Vector2(4,4)),Color("#e2b65f"))
-    draw_rect(Rect2(pos+Vector2(44,78),Vector2(30,5)),Color("#b79a70"))
-    draw_rect(Rect2(pos+Vector2(92,-18),Vector2(12,20)),Color("#71513a"))
-    draw_rect(Rect2(pos+Vector2(89,-22),Vector2(18,5)),Color("#d5c6a0"))
-    draw_rect(Rect2(pos+Vector2(9,22),Vector2(4,48)),Color("#76523a"))
-    draw_rect(Rect2(pos+Vector2(111,22),Vector2(4,48)),Color("#76523a"))
+    # Composite building from the environment atlas: stone base, timber facade, roof, door and lit windows.
+    _draw_env_cell(Vector2i(0,4), pos, Vector2(128,64), wall)
+    _draw_env_cell(Vector2i(5,4), pos + Vector2(-8,-22), Vector2(144,58), roof)
+    _draw_env_cell(Vector2i(0,5), pos + Vector2(48,28), Vector2(32,42))
+    _draw_env_cell(Vector2i(4,5), pos + Vector2(12,24), Vector2(24,24))
+    _draw_env_cell(Vector2i(4,5), pos + Vector2(92,24), Vector2(24,24))
 
-    # Roof shingles, timber window frames and warm flower boxes.
-    for row in range(2):
-        for col in range(5):
-            var shingle := pos+Vector2(16+col*18,5+row*9)
-            draw_line(shingle,shingle+Vector2(12,0),roof.lightened(0.16),2.0)
-    for wx in [18.0,78.0]:
-        draw_line(pos+Vector2(wx+10,32),pos+Vector2(wx+10,47),Color("#624632"),2.0)
-        draw_line(pos+Vector2(wx+3,39),pos+Vector2(wx+17,39),Color("#624632"),2.0)
-        draw_rect(Rect2(pos+Vector2(wx-4,28),Vector2(4,23)),Color("#795438"))
-        draw_rect(Rect2(pos+Vector2(wx+20,28),Vector2(4,23)),Color("#795438"))
-    draw_rect(Rect2(pos+Vector2(43,81),Vector2(34,5)),Color("#b99a70"))
-    draw_rect(Rect2(pos+Vector2(20,50),Vector2(17,4)),Color("#5c854e"))
 func _draw_tree(pos: Vector2, dark: bool) -> void:
-    # Chunky top-down tree sprite: stepped canopy, dark outline and readable trunk.
-    var variant := posmod(int(pos.x*3.0 + pos.y*5.0),3)
-    var green := Color("#3e6848") if dark else Color("#477b4b")
-    if variant == 1:
-        green = Color("#4b7547") if not dark else Color("#3b6248")
-    elif variant == 2:
-        green = Color("#557b4b") if not dark else Color("#456b4b")
-    var shade := green.darkened(0.25)
-    var light := green.lightened(0.14)
-    draw_rect(Rect2(pos+Vector2(26,82),Vector2(86,18)),Color(0.08,0.12,0.08,0.20))
-    draw_rect(Rect2(pos+Vector2(48,58),Vector2(32,74)),Color("#49382a"))
-    draw_rect(Rect2(pos+Vector2(55,67),Vector2(17,58)),Color("#8b6340"))
-    draw_rect(Rect2(pos+Vector2(44,94),Vector2(39,9)),Color("#6b4a32"))
-    # Outer silhouette is stepped to avoid a smooth vector-circle appearance.
-    draw_rect(Rect2(pos+Vector2(22,25),Vector2(88,63)),shade)
-    draw_rect(Rect2(pos+Vector2(34,12),Vector2(64,78)),shade)
-    draw_rect(Rect2(pos+Vector2(43,5),Vector2(47,79)),shade)
-    draw_rect(Rect2(pos+Vector2(27,30),Vector2(78,57)),green)
-    draw_rect(Rect2(pos+Vector2(39,17),Vector2(60,64)),green)
-    draw_rect(Rect2(pos+Vector2(48,10),Vector2(42,65)),green)
-    # Large leaf clusters and highlights.
-    draw_rect(Rect2(pos+Vector2(34,28),Vector2(24,18)),light)
-    draw_rect(Rect2(pos+Vector2(59,15),Vector2(26,20)),light)
-    draw_rect(Rect2(pos+Vector2(77,34),Vector2(20,18)),green.lightened(0.10))
-    draw_rect(Rect2(pos+Vector2(44,55),Vector2(24,17)),green.lightened(0.08))
-    draw_rect(Rect2(pos+Vector2(78,59),Vector2(17,13)),shade)
-    draw_rect(Rect2(pos+Vector2(28,66),Vector2(18,12)),shade)
-    for glint in [Vector2(43,31),Vector2(66,24),Vector2(86,43),Vector2(54,58),Vector2(72,69)]:
-        draw_rect(Rect2(pos+glint,Vector2(6,4)),green.lightened(0.25))
-    # A few dark notches give the canopy a hand-built pixel-art edge.
-    draw_rect(Rect2(pos+Vector2(19,48),Vector2(8,14)),shade)
-    draw_rect(Rect2(pos+Vector2(105,50),Vector2(8,13)),shade)
-    # Each tree gets a distinct crown silhouette and a few leaf clusters.
-    if variant == 0:
-        draw_rect(Rect2(pos+Vector2(15,39),Vector2(15,23)),green.darkened(0.08))
-        draw_rect(Rect2(pos+Vector2(88,19),Vector2(17,19)),light)
-        draw_rect(Rect2(pos+Vector2(51,4),Vector2(14,8)),light.lightened(0.05))
-    elif variant == 1:
-        draw_rect(Rect2(pos+Vector2(24,7),Vector2(23,18)),green.lightened(0.06))
-        draw_rect(Rect2(pos+Vector2(88,53),Vector2(18,18)),green.darkened(0.10))
-        draw_rect(Rect2(pos+Vector2(48,65),Vector2(20,9)),light)
-    else:
-        draw_rect(Rect2(pos+Vector2(17,56),Vector2(21,17)),green.lightened(0.04))
-        draw_rect(Rect2(pos+Vector2(80,10),Vector2(24,17)),green.darkened(0.08))
-        draw_rect(Rect2(pos+Vector2(59,42),Vector2(19,10)),light.lightened(0.04))
-
-func _draw_path_poly(points: Array, color: Color) -> void:
-    # Roads are rendered as layered thick strokes; this avoids invalid polygon
-    # triangulation on the hand-drawn concave village and forest paths.
-    if points.size() < 2:
-        return
-    for i in range(points.size()):
-        var a: Vector2 = points[i]
-        var b: Vector2 = points[(i + 1) % points.size()]
-        draw_line(a,b,Color("#617f50",0.48),82.0,true)
-        draw_line(a,b,color,72.0,true)
-        draw_line(a,b,color.lightened(0.05),64.0,true)
-        draw_line(a,b,color.darkened(0.12),3.0,true)
-        # Repeated worn marks follow each edge and read as compact pixel clusters.
-        var segment := b-a
-        if segment.length() > 20.0:
-            var normal := Vector2(-segment.y,segment.x).normalized()
-            for k in range(1, int(segment.length()/44.0)):
-                var t := float(k)*44.0/segment.length()
-                var mark := a.lerp(b,t) + normal * (5.0 if (i+k)%2 == 0 else -5.0)
-                draw_rect(Rect2(mark,Vector2(7+(k%3)*2,2)),Color("#806b50",0.52))
-                draw_rect(Rect2(mark+Vector2(3,3),Vector2(3,2)),Color("#d2b58a",0.58))
-
-func _draw_stone(pos: Vector2) -> void:
-    # Small irregular pixel stones with a dark contact shadow and chipped highlights.
-    draw_rect(Rect2(pos+Vector2(2,10),Vector2(21,5)),Color(0.12,0.16,0.12,0.22))
-    draw_rect(Rect2(pos+Vector2(1,4),Vector2(19,9)),Color("#686c60"))
-    draw_rect(Rect2(pos+Vector2(4,1),Vector2(15,10)),Color("#9a907d"))
-    draw_rect(Rect2(pos+Vector2(7,2),Vector2(9,4)),Color("#c1b59a"))
-    draw_rect(Rect2(pos+Vector2(3,7),Vector2(5,3)),Color("#7f8071"))
-    draw_rect(Rect2(pos+Vector2(17,5),Vector2(3,4)),Color("#77796d"))
-    draw_rect(Rect2(pos+Vector2(10,9),Vector2(6,2)),Color("#77796d"))
-
-func _draw_lamp(pos: Vector2) -> void:
-    draw_rect(Rect2(pos+Vector2(10,12),Vector2(5,38)),Color("#59402d"))
-    draw_rect(Rect2(pos+Vector2(4,5),Vector2(17,14)),Color("#6b4b31"))
-    draw_rect(Rect2(pos+Vector2(8,8),Vector2(9,8)),Color("#f0ca73"))
-    draw_rect(Rect2(pos+Vector2(6,3),Vector2(13,3)),Color("#493526"))
+    var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 5)
+    var cell := Vector2i(variant, 6)
+    var tint := Color("#c5d4b0") if dark else Color.WHITE
+    # Atlas tree sprites include their trunks, foliage clusters and baked pixel shading.
+    _draw_env_cell(cell, pos, Vector2(128,128), tint)
 
 func _draw_bush(pos: Vector2) -> void:
-    # Compact layered shrub with stepped foliage and small berry pixels.
-    draw_rect(Rect2(pos+Vector2(3,19),Vector2(39,9)),Color(0.08,0.12,0.08,0.20))
-    draw_rect(Rect2(pos+Vector2(4,10),Vector2(33,18)),Color("#355f42"))
-    draw_rect(Rect2(pos+Vector2(1,7),Vector2(18,16)),Color("#477b4b"))
-    draw_rect(Rect2(pos+Vector2(13,1),Vector2(22,21)),Color("#56884e"))
-    draw_rect(Rect2(pos+Vector2(28,8),Vector2(17,17)),Color("#416f46"))
-    draw_rect(Rect2(pos+Vector2(7,6),Vector2(10,8)),Color("#6b9855"))
-    draw_rect(Rect2(pos+Vector2(20,4),Vector2(9,7)),Color("#79a45c"))
-    draw_rect(Rect2(pos+Vector2(31,12),Vector2(8,6)),Color("#65904f"))
-    for berry in [Vector2(10,17),Vector2(25,14),Vector2(34,18)]:
-        draw_rect(Rect2(pos+berry,Vector2(3,3)),Color("#d77b79"))
-    draw_rect(Rect2(pos+Vector2(15,22),Vector2(4,2)),Color("#a9bd73"))
+    var variant := posmod(int(pos.x + pos.y), 4)
+    _draw_env_cell(Vector2i(variant,7), pos, Vector2(48,32))
 
 func _draw_fence_rect(area: Rect2) -> void:
     var step := 18.0
@@ -871,29 +762,16 @@ func _draw_roots(pos: Vector2, width: float) -> void:
     draw_rect(Rect2(pos+Vector2(16,25),Vector2(9,3)),Color("#5b7544"))
 
 func _draw_pond(pos: Vector2, size: Vector2) -> void:
-    # Irregular stepped shoreline, shallow rim and layered water highlights.
-    _draw_ellipse(pos+Vector2(7,9),size+Vector2(16,12),Color("#536f4b"))
-    _draw_ellipse(pos+Vector2(3,5),size+Vector2(8,6),Color("#8b8b62"))
-    _draw_ellipse(pos,size,Color("#477f91"))
-    _draw_ellipse(pos+Vector2(12,7),size*Vector2(0.72,0.62),Color("#528fa0"))
-    _draw_ellipse(pos+Vector2(20,13),size*Vector2(0.42,0.30),Color("#609eaa"))
-    # Pixel-like ripples and reflected sky.
-    draw_rect(Rect2(pos+Vector2(size.x*0.18,size.y*0.28),Vector2(27,4)),Color("#b2d8ca"))
-    draw_rect(Rect2(pos+Vector2(size.x*0.52,size.y*0.43),Vector2(18,3)),Color("#a8d0c4"))
-    draw_rect(Rect2(pos+Vector2(size.x*0.34,size.y*0.68),Vector2(12,3)),Color("#3f788b"))
-    # Pebbles and damp earth break up the shoreline into natural stepped clusters.
-    for i in range(10):
-        var angle := float(i) * TAU / 10.0
-        var rim := pos + Vector2(cos(angle)*size.x*0.48,sin(angle)*size.y*0.46)
-        if i % 2 == 0:
-            draw_rect(Rect2(rim,Vector2(7,4)),Color("#777d66"))
-            draw_rect(Rect2(rim+Vector2(1,-2),Vector2(4,2)),Color("#b0a487"))
-        else:
-            draw_rect(Rect2(rim,Vector2(5,3)),Color("#6f8058"))
-    # Reeds at the edge, never across the water centre.
-    for reed in [Vector2(-4,size.y*0.35),Vector2(size.x-8,size.y*0.56),Vector2(size.x*0.22,size.y-5)]:
-        draw_line(pos+reed,pos+reed+Vector2(-2,-13),Color("#66884d"),3.0)
-        draw_rect(Rect2(pos+reed+Vector2(-4,-15),Vector2(4,3)),Color("#b59a58"))
+    # Water tile variants are tiled with shoreline corners from the environment atlas.
+    var tile_size := 32.0
+    var cols := maxi(1, int(ceil(size.x * 2.0 / tile_size)))
+    var rows := maxi(1, int(ceil(size.y * 2.0 / tile_size)))
+    for y in range(rows):
+        for x in range(cols):
+            var cell := Vector2i(0,2)
+            if x == 0: cell.x = 5
+            elif x == cols - 1: cell.x = 6
+            _draw_env_cell(cell, pos + Vector2(x * tile_size, y * tile_size), Vector2(tile_size,tile_size))
 
 func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
     draw_colored_polygon(PackedVector2Array([
@@ -904,21 +782,8 @@ func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
     ]),color)
 
 func _draw_bridge(pos: Vector2, width: float) -> void:
-    # Narrow timber footbridge over the pond edge, built from distinct pixel planks.
-    draw_rect(Rect2(pos+Vector2(0,20),Vector2(width,12)),Color(0.08,0.12,0.08,0.30))
-    draw_rect(Rect2(pos+Vector2(0,7),Vector2(width,25)),Color("#493526"))
-    draw_rect(Rect2(pos+Vector2(4,5),Vector2(width-8,22)),Color("#a77a4b"))
-    draw_rect(Rect2(pos+Vector2(4,5),Vector2(width-8,4)),Color("#c09159"))
-    for i in range(7):
-        var x := pos.x + 7.0 + float(i) * (width-18.0) / 6.0
-        draw_rect(Rect2(x,pos.y+9,4,15),Color("#795237"))
-        draw_rect(Rect2(x+1,pos.y+10,1,11),Color("#bd9059"))
-    # Low side rails and square posts.
-    draw_rect(Rect2(pos+Vector2(0,2),Vector2(width,4)),Color("#68472f"))
-    draw_rect(Rect2(pos+Vector2(0,25),Vector2(width,4)),Color("#68472f"))
-    for x in [0.0,width-6.0]:
-        draw_rect(Rect2(pos+Vector2(x,0),Vector2(6,31)),Color("#543a2a"))
-        draw_rect(Rect2(pos+Vector2(x+1,1),Vector2(3,5)),Color("#c09159"))
+    # Bridge and railing are drawn from the matching wooden atlas piece.
+    _draw_env_cell(Vector2i(0,3), pos, Vector2(width,32))
 
 func _draw_fallen_log(pos: Vector2, width: float) -> void:
     # Broken bark silhouette, cut ends and moss pixels.
@@ -971,93 +836,35 @@ func _draw_people() -> void:
     var list := npcs if zone == "village" else (ruins_npcs if zone == "ruins" else forest_npcs)
     for i in range(list.size()):
         var npc: Dictionary = list[i]
-        # Distinct silhouettes and clothing details make villagers readable at a glance.
-        var phase := world_time*1.35 + float(i)*1.7
+        var phase := world_time * 1.35 + float(i) * 1.7
         var patrol := Vector2.ZERO
-        var bob := absf(sin(phase*2.0))*1.5
         match npc.kind:
-            "merchant":
-                patrol = Vector2(sin(phase*0.42)*18.0, cos(phase*0.42)*3.0)
-            "guard":
-                patrol = Vector2(0.0, sin(phase*0.55)*13.0)
-            "farmer":
-                patrol = Vector2(sin(phase*0.32)*11.0, absf(sin(phase*1.7))*2.0)
-                bob += absf(sin(phase*1.7))*2.0
-            "child":
-                patrol = Vector2(sin(phase*0.7)*24.0, cos(phase*0.9)*11.0)
-                bob += absf(sin(phase*2.8))*2.0
-            "flower":
-                patrol = Vector2(sin(phase*0.5)*12.0, cos(phase*0.6)*8.0)
-            "eira":
-                patrol = Vector2(sin(phase*0.28)*9.0, cos(phase*0.38)*5.0)
-            "guide", "scout":
-                patrol = Vector2(sin(phase*0.38)*17.0, cos(phase*0.3)*7.0)
-            "hermit":
-                patrol = Vector2(sin(phase*0.2)*5.0, cos(phase*0.25)*3.0)
+            "merchant": patrol = Vector2(sin(phase*0.42)*18.0, cos(phase*0.42)*3.0)
+            "guard": patrol = Vector2(0.0, sin(phase*0.55)*13.0)
+            "farmer": patrol = Vector2(sin(phase*0.32)*11.0, absf(sin(phase*1.7))*2.0)
+            "child": patrol = Vector2(sin(phase*0.7)*24.0, cos(phase*0.9)*11.0)
+            "flower": patrol = Vector2(sin(phase*0.5)*12.0, cos(phase*0.6)*8.0)
+            "eira": patrol = Vector2(sin(phase*0.28)*9.0, cos(phase*0.38)*5.0)
+            "guide", "scout": patrol = Vector2(sin(phase*0.38)*17.0, cos(phase*0.3)*7.0)
+            "hermit": patrol = Vector2(sin(phase*0.2)*5.0, cos(phase*0.25)*3.0)
         var p: Vector2 = _npc_safe_position(npc.pos, patrol, i, list)
-        var tint := Color("#5c8275")
+        var tint := Color.WHITE
         match npc.kind:
-            "mayor": tint = Color("#557f76")
-            "merchant": tint = Color("#8a6240")
-            "eira": tint = Color("#8a789c")
-            "farmer": tint = Color("#a57c4d")
-            "flower": tint = Color("#d18a9a")
-            "child": tint = Color("#7193b0")
-            "guard": tint = Color("#657b88")
-            "guide": tint = Color("#7e8754")
-            "scout": tint = Color("#617b58")
-            "hermit": tint = Color("#92704e")
-            "guardian": tint = Color("#9b9b83")
-        draw_rect(Rect2(p+Vector2(4,27),Vector2(24,6)),Color("#26352b",0.38))
-        # Legs and boots remain visible below the tunic.
-        draw_rect(Rect2(p+Vector2(9,27+bob),Vector2(7,8)),Color("#514033"))
-        draw_rect(Rect2(p+Vector2(19,27+bob),Vector2(7,8)),Color("#514033"))
-        draw_rect(Rect2(p+Vector2(7,10+bob),Vector2(20,19)),tint.darkened(0.08))
-        draw_rect(Rect2(p+Vector2(9,11+bob),Vector2(16,14)),tint)
-        draw_rect(Rect2(p+Vector2(10,bob),Vector2(14,14)),Color("#e7bd98"))
-        draw_rect(Rect2(p+Vector2(8,-1+bob),Vector2(17,6)),Color("#543d31"))
-        # Job-specific clothing and props.
-        match npc.kind:
-            "mayor":
-                draw_rect(Rect2(p+Vector2(8,15+bob),Vector2(18,4)),Color("#d6bd79"))
-                draw_rect(Rect2(p+Vector2(13,-3+bob),Vector2(8,3)),Color("#d6bd79"))
-            "merchant":
-                draw_rect(Rect2(p+Vector2(7,8+bob),Vector2(21,5)),Color("#c79b57"))
-                draw_rect(Rect2(p+Vector2(23,16+bob),Vector2(8,10)),Color("#684b32"))
-            "eira":
-                draw_rect(Rect2(p+Vector2(7,8+bob),Vector2(4,20)),Color("#d8c6e8"))
-                draw_rect(Rect2(p+Vector2(22,8+bob),Vector2(4,20)),Color("#d8c6e8"))
-                draw_rect(Rect2(p+Vector2(12,-4+bob),Vector2(10,4)),Color("#b9a2d0"))
-            "farmer":
-                draw_rect(Rect2(p+Vector2(7,13+bob),Vector2(21,5)),Color("#d2b77a"))
-                draw_rect(Rect2(p+Vector2(6,-4+bob),Vector2(20,5)),Color("#a77a43"))
-                draw_rect(Rect2(p+Vector2(13,-7+bob),Vector2(8,4)),Color("#a77a43"))
-            "flower":
-                draw_rect(Rect2(p+Vector2(7,9+bob),Vector2(20,4)),Color("#e9c2c0"))
-                draw_rect(Rect2(p+Vector2(12,-4+bob),Vector2(10,4)),Color("#d18a9a"))
-                draw_rect(Rect2(p+Vector2(27,8+bob),Vector2(5,5)),Color("#e7c56e"))
-            "child":
-                draw_rect(Rect2(p+Vector2(11,14+bob),Vector2(12,4)),Color("#e6d18b"))
-                draw_rect(Rect2(p+Vector2(12,-3+bob),Vector2(10,4)),Color("#8b674b"))
-            "guard":
-                draw_rect(Rect2(p+Vector2(7,10+bob),Vector2(21,5)),Color("#9aa9ad"))
-                draw_rect(Rect2(p+Vector2(9,-5+bob),Vector2(16,6)),Color("#647b88"))
-                draw_rect(Rect2(p+Vector2(14,13+bob),Vector2(7,7)),Color("#c3b77f"))
-            "guide", "scout":
-                draw_rect(Rect2(p+Vector2(8,12+bob),Vector2(18,4)),Color("#c5b27a"))
-                draw_rect(Rect2(p+Vector2(23,18+bob),Vector2(5,9)),Color("#6a5137"))
-            "guardian":
-                draw_rect(Rect2(p+Vector2(6,8+bob),Vector2(22,18)),Color("#9a9b88"))
-                draw_rect(Rect2(p+Vector2(10,-5+bob),Vector2(14,8)),Color("#b9b69a"))
-                draw_rect(Rect2(p+Vector2(12,15+bob),Vector2(12,4)),Color("#d5c68b"))
-            "hermit":
-                draw_rect(Rect2(p+Vector2(6,7+bob),Vector2(22,6)),Color("#6b5039"))
-                draw_rect(Rect2(p+Vector2(9,-4+bob),Vector2(18,6)),Color("#806345"))
-        # Tiny eyes and a highlight keep faces readable at the game's scale.
-        draw_rect(Rect2(p+Vector2(13,6+bob),Vector2(2,2)),Color("#49362d"))
-        draw_rect(Rect2(p+Vector2(21,6+bob),Vector2(2,2)),Color("#49362d"))
-        draw_string(ThemeDB.fallback_font,p+Vector2(-7,-10),npc.name,HORIZONTAL_ALIGNMENT_LEFT,80,10,Color("#fff1cc"))
-
+            "mayor": tint = Color("#d7c6a2")
+            "merchant": tint = Color("#c99a68")
+            "eira": tint = Color("#c6a8df")
+            "farmer": tint = Color("#c8a16b")
+            "flower": tint = Color("#e7b4c0")
+            "child": tint = Color("#a8c6e2")
+            "guard": tint = Color("#a8b9c5")
+            "guide": tint = Color("#b8c18c")
+            "scout": tint = Color("#9dbb91")
+            "hermit": tint = Color("#c6a17b")
+            "guardian": tint = Color("#c8c8b7")
+        var frame := int(floor(world_time * 4.0 + float(i))) % 4
+        var source := Rect2(frame * 64, 0, 64, 72)
+        draw_texture_rect_region(ARDEN_WALK_ATLAS, Rect2(p + Vector2(-16,-20),Vector2(48,54)), source, tint, false)
+        draw_string(ThemeDB.fallback_font, p + Vector2(-18,-24), npc.name, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color("#f4e5bf"))
 func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, residents: Array) -> Vector2:
     var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else (Vector2(RUINS_SIZE * TILE) if zone == "ruins" else Vector2(FOREST_SIZE * TILE))
     var candidate := origin + offset
