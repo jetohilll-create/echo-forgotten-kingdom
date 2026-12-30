@@ -1,4 +1,5 @@
 name: Godot 4.8 validation
+# Triggered on main after the prepared-grass integration.
 
 on:
   workflow_dispatch:
