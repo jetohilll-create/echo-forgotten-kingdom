@@ -480,7 +480,7 @@ func _draw_ground() -> void:
     for y in range(size.y):
         for x in range(size.x):
             var variant := posmod(x * 7 + y * 11 + x * y, 5)
-            var cell_x := [0,1,5,6,7][variant]
+            var cell_x: int = [0, 1, 5, 6, 7][variant]
             _draw_env_cell(Vector2i(cell_x,0), Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
 
 func _draw_village() -> void:
