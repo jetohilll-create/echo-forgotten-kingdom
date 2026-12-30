@@ -1,7 +1,7 @@
 extends Node2D
 
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
-const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.svg")
+const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
 const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
 const WORLD_OBJECT_ATLAS := preload("res://assets/world_object_sprite_atlas.svg")
 const ENEMY_SPRITE_ATLAS := preload("res://assets/enemy_sprite_atlas.svg")
@@ -20,14 +20,14 @@ const ARDEN_BATTLE_TEXTURES := [
     preload("res://assets/arden_battle_kick.svg")
 ]
 
-const ENV_CELL := 16
 func _draw_world_sprite(cell: int, pos: Vector2, size: Vector2, tint: Color = Color.WHITE) -> void:
     var source := Rect2((cell % 8) * 128, int(cell / 8) * 128, 128, 128)
     draw_texture_rect_region(WORLD_OBJECT_ATLAS, Rect2(pos, size), source, tint, false)
 
-func _draw_env_cell(cell: Vector2i, pos: Vector2, size: Vector2, tint: Color = Color.WHITE) -> void:
-    var source := Rect2(cell.x * ENV_CELL, cell.y * ENV_CELL, ENV_CELL, ENV_CELL)
-    draw_texture_rect_region(ENVIRONMENT_ATLAS, Rect2(pos, size), source, tint, false)
+func _draw_ground_sprite(cell: int, pos: Vector2, size: Vector2) -> void:
+    # Each cell is a complete authored sprite with transparent edges, not a repeating material texture.
+    var source := Rect2((cell % 8) * 128, int(cell / 8) * 128, 128, 128)
+    draw_texture_rect_region(GROUND_SPRITE_ATLAS, Rect2(pos, size), source, Color.WHITE, false)
 
 var zone := "village"
 var player_pos := Vector2(9 * TILE, 10 * TILE)
@@ -481,12 +481,12 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # A continuous grass base avoids the checkerboard effect from mixing unrelated atlas tiles.
-    # Decorative ground details are placed as separate prepared sprites in the object pass.
+    # Ground is composed from authored sprite variations, never a tiled texture/material.
     var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
     for y in range(size.y):
         for x in range(size.x):
-            _draw_env_cell(Vector2i(0,0), Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
+            var cell := posmod(x * 7 + y * 11 + x * y, 4)
+            _draw_ground_sprite(cell, Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
 
 func _draw_village() -> void:
     # A smaller, legible village plan: narrow lanes, compact square and yards.
@@ -628,15 +628,15 @@ func _draw_path_poly(points: Array, base_color: Color) -> void:
         while x < max_x:
             var center := Vector2(x + TILE * 0.5, y + TILE * 0.5)
             if Geometry2D.is_point_in_polygon(center, points):
-                _draw_env_cell(Vector2i(0,1), Vector2(x,y), Vector2(TILE,TILE))
+                _draw_ground_sprite(8 + posmod(int(x / TILE) + int(y / TILE), 4), Vector2(x,y), Vector2(TILE,TILE))
             x += TILE
         y += TILE
 
 func _draw_stone(pos: Vector2) -> void:
-    _draw_env_cell(Vector2i(3,0), pos, Vector2(18,12))
+    _draw_ground_sprite(16, pos, Vector2(36,36))
 
 func _draw_lamp(pos: Vector2) -> void:
-    _draw_env_cell(Vector2i(3,5), pos, Vector2(32,48))
+    _draw_world_sprite(5, pos, Vector2(32,48))
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     var sprite := 0
@@ -654,7 +654,7 @@ func _draw_tree(pos: Vector2, dark: bool) -> void:
 
 func _draw_bush(pos: Vector2) -> void:
     var variant := posmod(int(pos.x + pos.y), 4)
-    _draw_env_cell(Vector2i(variant,7), pos, Vector2(48,32))
+    _draw_ground_sprite(variant, pos, Vector2(48,48))
 
 func _draw_fence_rect(area: Rect2) -> void:
     var cols := maxi(1, int(ceil(area.size.x / 128.0)))
@@ -691,14 +691,14 @@ func _draw_roots(pos: Vector2, width: float) -> void:
     _draw_world_sprite(23, pos, Vector2(width,64))
 
 func _draw_pond(pos: Vector2, size: Vector2) -> void:
-    # Water tile variants are tiled with shoreline corners from the environment atlas.
-    var tile_size := 32.0
+    # Pond is assembled from authored water and shoreline sprites.
+    var tile_size := 64.0
     var cols := maxi(1, int(ceil(size.x * 2.0 / tile_size)))
     var rows := maxi(1, int(ceil(size.y * 2.0 / tile_size)))
     for y in range(rows):
         for x in range(cols):
-            var cell := Vector2i(x % 2,3)
-            _draw_env_cell(cell, pos + Vector2(x * tile_size, y * tile_size), Vector2(tile_size,tile_size))
+            var cell := 24 + posmod(x + y, 2)
+            _draw_ground_sprite(cell, pos + Vector2(x * tile_size, y * tile_size), Vector2(tile_size,tile_size))
 
 func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
     _draw_world_sprite(19, center-size*0.5, size, color)
