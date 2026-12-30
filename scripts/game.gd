@@ -636,6 +636,28 @@ func _draw_ruins() -> void:
     draw_colored_polygon(PackedVector2Array([Vector2(615,365),Vector2(640,390),Vector2(615,415),Vector2(590,390)]),Color("#d4c17b"))
     draw_circle(Vector2(615,390),8+sin(world_time*2.0)*2.0,Color("#d9e8bb",0.7))
 
+func _draw_path_poly(points: Array, base_color: Color) -> void:
+    var polygon := PackedVector2Array()
+    for point in points:
+        polygon.append(point)
+    draw_colored_polygon(polygon, base_color)
+    for i in range(points.size()):
+        var a: Vector2 = points[i]
+        var b: Vector2 = points[(i + 1) % points.size()]
+        draw_line(a + Vector2(0,3), b + Vector2(0,3), base_color.darkened(0.18), 3.0)
+    # Small embedded stones break up the flat lane while preserving its shape.
+    for i in range(points.size() * 2):
+        var p: Vector2 = points[i % points.size()]
+        var offset := Vector2(float((i * 19) % 31), float((i * 13) % 19))
+        draw_rect(Rect2(p + offset, Vector2(4,2)), base_color.darkened(0.12))
+
+func _draw_stone(pos: Vector2) -> void:
+    _draw_env_cell(Vector2i(3,0), pos, Vector2(18,12))
+
+func _draw_lamp(pos: Vector2) -> void:
+    _draw_env_cell(Vector2i(3,5), pos, Vector2(22,34))
+    draw_circle(pos + Vector2(11,5), 10.0, Color("#f2cf78",0.18))
+
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     # Composite building from the environment atlas: stone base, timber facade, roof, door and lit windows.
     _draw_env_cell(Vector2i(0,4), pos, Vector2(128,64), wall)
@@ -911,7 +933,7 @@ func _draw_arden() -> void:
     # Each atlas cell is 64x72; all frames share one fixed destination rectangle.
     var frame := int(floor(world_time * (8.0 if player_moving else 1.5))) % ARDEN_WALK_TEXTURES.size()
     var sprite_flip := facing.x < 0.0
-    var sprite := ARDEN_WALK_TEXTURES[frame]
+    var sprite: Texture2D = ARDEN_WALK_TEXTURES[frame]
     var destination := Rect2(player_pos + Vector2(-16,-34), Vector2(64,72))
     draw_texture_rect(sprite, destination, sprite_flip, Color.WHITE)
 
