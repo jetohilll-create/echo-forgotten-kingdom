@@ -245,30 +245,42 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
+    # Modular 32px ground tiles: restrained palette, crisp pixel clusters and deterministic variation.
     var size := WORLD_SIZE if zone == "village" else FOREST_SIZE
     var base := Color("#78995c") if zone == "village" else Color("#496f4d")
+    var mid := Color("#86a566") if zone == "village" else Color("#557b50")
+    var dark := Color("#58794d") if zone == "village" else Color("#385d43")
     for y in range(size.y):
         for x in range(size.x):
             var p := Vector2(x*TILE,y*TILE)
-            var h := (x*37+y*71+x*y*3)%19
+            var h := posmod(x*37+y*71+x*y*3, 23)
             var c := base
-            if h == 0: c = base.lightened(0.055)
-            elif h == 1: c = base.darkened(0.045)
+            if h in [0, 8, 17]: c = mid
+            elif h in [3, 12, 20]: c = dark
             draw_rect(Rect2(p,Vector2(TILE,TILE)),c)
-            if h in [2,7,13]:
-                draw_rect(Rect2(p+Vector2(7+(x%3)*4,8+(y%3)*3),Vector2(3,2)),Color("#a8b879",0.75))
-            elif h == 5:
-                draw_rect(Rect2(p+Vector2(21,19),Vector2(4,3)),Color("#526f49",0.8))
-            elif h == 11:
-                draw_rect(Rect2(p+Vector2(12,24),Vector2(2,4)),Color("#9aab69",0.8))
-    # Sparse grass tufts add texture without obscuring paths.
+            # Tiny stepped highlights/shadows read as pixel clusters, not noise.
+            if h in [1, 7, 14]:
+                draw_rect(Rect2(p+Vector2(5+(x%3)*5,7+(y%3)*4),Vector2(5,3)),Color("#a8bd79",0.78))
+                draw_rect(Rect2(p+Vector2(9+(x%2)*7,11+(y%2)*5),Vector2(3,2)),Color("#c1cb83",0.62))
+            elif h in [4, 10, 18]:
+                draw_rect(Rect2(p+Vector2(7,20),Vector2(8,3)),Color("#3d6545",0.68))
+                draw_rect(Rect2(p+Vector2(12,17),Vector2(3,3)),Color("#65864e",0.8))
+            elif h == 6:
+                draw_rect(Rect2(p+Vector2(22,8),Vector2(4,4)),Color("#d1c17a",0.7))
+                draw_rect(Rect2(p+Vector2(19,12),Vector2(3,3)),Color("#9caf68",0.8))
+            # Occasional tiny flowers and clover patches.
+            if posmod(x*11+y*19, 47) == 0:
+                draw_rect(Rect2(p+Vector2(13,13),Vector2(3,3)),Color("#e7c56e"))
+                draw_rect(Rect2(p+Vector2(10,16),Vector2(3,3)),Color("#d77b79"))
+                draw_rect(Rect2(p+Vector2(16,16),Vector2(3,3)),Color("#d77b79"))
+    # Scattered grass blades are sparse and sit within their own tile.
     for y in range(1,size.y-1):
         for x in range(1,size.x-1):
-            if (x*17+y*29)%31 == 0:
+            if posmod(x*17+y*29, 31) == 0:
                 var p := Vector2(x*TILE+16,y*TILE+20)
-                draw_line(p,p+Vector2(-3,-6),Color("#a6bd72"),2.0)
-                draw_line(p,p+Vector2(2,-7),Color("#b7c77b"),2.0)
-                draw_line(p,p+Vector2(5,-4),Color("#91aa65"),2.0)
+                draw_line(p,p+Vector2(-4,-7),Color("#a6bd72"),2.0)
+                draw_line(p,p+Vector2(1,-9),Color("#c0ca7e"),2.0)
+                draw_line(p,p+Vector2(5,-6),Color("#91aa65"),2.0)
 
 func _draw_village() -> void:
     # Main village plan: connected lanes, a central square and small residential yards.
@@ -426,28 +438,33 @@ func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     draw_rect(Rect2(pos+Vector2(43,81),Vector2(34,5)),Color("#b99a70"))
     draw_rect(Rect2(pos+Vector2(20,50),Vector2(17,4)),Color("#5c854e"))
 func _draw_tree(pos: Vector2, dark: bool) -> void:
-    # Layered canopy, visible branches and pixel highlights make each tree read as a solid object.
+    # Chunky top-down tree sprite: stepped canopy, dark outline and readable trunk.
     var green := Color("#3e6848") if dark else Color("#477b4b")
-    var shade := green.darkened(0.22)
-    draw_rect(Rect2(pos+Vector2(43,65),Vector2(34,66)),Color("#67472f"))
-    draw_rect(Rect2(pos+Vector2(49,72),Vector2(8,52)),Color("#8b6340"))
-    draw_rect(Rect2(pos+Vector2(34,92),Vector2(52,12)),Color("#795437"))
-    draw_rect(Rect2(pos+Vector2(2,34),Vector2(120,72)),Color(0.08,0.12,0.08,0.20))
-    draw_rect(Rect2(pos+Vector2(8,12),Vector2(116,78)),shade)
-    draw_rect(Rect2(pos+Vector2(8,12),Vector2(116,64)),green)
-    draw_rect(Rect2(pos+Vector2(26,0),Vector2(82,65)),green.lightened(0.12))
-    draw_rect(Rect2(pos+Vector2(42,14),Vector2(44,32)),green.lightened(0.2))
-    draw_rect(Rect2(pos+Vector2(10,48),Vector2(22,20)),green.lightened(0.08))
-    draw_rect(Rect2(pos+Vector2(94,42),Vector2(22,22)),shade)
-    # Chunky leaf clusters and dappled light, kept inside the canopy silhouette.
-    for leaf in [Vector2(17,25),Vector2(34,8),Vector2(65,7),Vector2(88,19),
-        Vector2(18,55),Vector2(44,42),Vector2(76,48),Vector2(96,61)]:
-        draw_rect(Rect2(pos+leaf,Vector2(13,9)),green.lightened(0.10))
-    for glint in [Vector2(29,31),Vector2(58,22),Vector2(83,35),Vector2(42,61)]:
-        draw_rect(Rect2(pos+glint,Vector2(5,4)),green.lightened(0.30))
-    # A few dark leaf notches add depth without noisy outlines.
-    draw_rect(Rect2(pos+Vector2(12,72),Vector2(12,7)),shade)
-    draw_rect(Rect2(pos+Vector2(103,72),Vector2(12,7)),shade)
+    var shade := green.darkened(0.25)
+    var light := green.lightened(0.14)
+    draw_rect(Rect2(pos+Vector2(26,82),Vector2(86,18)),Color(0.08,0.12,0.08,0.20))
+    draw_rect(Rect2(pos+Vector2(48,58),Vector2(32,74)),Color("#49382a"))
+    draw_rect(Rect2(pos+Vector2(55,67),Vector2(17,58)),Color("#8b6340"))
+    draw_rect(Rect2(pos+Vector2(44,94),Vector2(39,9)),Color("#6b4a32"))
+    # Outer silhouette is stepped to avoid a smooth vector-circle appearance.
+    draw_rect(Rect2(pos+Vector2(22,25),Vector2(88,63)),shade)
+    draw_rect(Rect2(pos+Vector2(34,12),Vector2(64,78)),shade)
+    draw_rect(Rect2(pos+Vector2(43,5),Vector2(47,79)),shade)
+    draw_rect(Rect2(pos+Vector2(27,30),Vector2(78,57)),green)
+    draw_rect(Rect2(pos+Vector2(39,17),Vector2(60,64)),green)
+    draw_rect(Rect2(pos+Vector2(48,10),Vector2(42,65)),green)
+    # Large leaf clusters and highlights.
+    draw_rect(Rect2(pos+Vector2(34,28),Vector2(24,18)),light)
+    draw_rect(Rect2(pos+Vector2(59,15),Vector2(26,20)),light)
+    draw_rect(Rect2(pos+Vector2(77,34),Vector2(20,18)),green.lightened(0.10))
+    draw_rect(Rect2(pos+Vector2(44,55),Vector2(24,17)),green.lightened(0.08))
+    draw_rect(Rect2(pos+Vector2(78,59),Vector2(17,13)),shade)
+    draw_rect(Rect2(pos+Vector2(28,66),Vector2(18,12)),shade)
+    for glint in [Vector2(43,31),Vector2(66,24),Vector2(86,43),Vector2(54,58),Vector2(72,69)]:
+        draw_rect(Rect2(pos+glint,Vector2(6,4)),green.lightened(0.25))
+    # A few dark notches give the canopy a hand-built pixel-art edge.
+    draw_rect(Rect2(pos+Vector2(19,48),Vector2(8,14)),shade)
+    draw_rect(Rect2(pos+Vector2(105,50),Vector2(8,13)),shade)
 
 func _draw_path_poly(points: Array, color: Color) -> void:
     draw_colored_polygon(PackedVector2Array(points),color)
