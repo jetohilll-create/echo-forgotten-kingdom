@@ -467,12 +467,16 @@ func _win_battle() -> void:
 
 func _draw() -> void:
     var view := get_viewport_rect().size
+    # Slightly elevated three-quarter world camera: compress world depth while
+    # keeping sprites crisp and the HUD at native screen scale.
+    const WORLD_DEPTH_SCALE := 0.86
     var world := Vector2(WORLD_SIZE*TILE) if zone == "village" else (Vector2(RUINS_SIZE*TILE) if zone == "ruins" else Vector2(FOREST_SIZE*TILE))
+    var scaled_view := Vector2(view.x, view.y / WORLD_DEPTH_SCALE)
     var camera := Vector2(
-        clamp(player_pos.x - view.x/2, 0.0, maxf(0.0, world.x-view.x)),
-        clamp(player_pos.y - view.y/2, 0.0, maxf(0.0, world.y-view.y))
+        clamp(player_pos.x - scaled_view.x/2, 0.0, maxf(0.0, world.x-scaled_view.x)),
+        clamp(player_pos.y - scaled_view.y/2, 0.0, maxf(0.0, world.y-scaled_view.y))
     )
-    draw_set_transform(-camera)
+    draw_set_transform(Vector2(-camera.x, -camera.y * WORLD_DEPTH_SCALE), 0.0, Vector2(1.0, WORLD_DEPTH_SCALE))
     _draw_ground()
     if zone == "village": _draw_village()
     elif zone == "ruins": _draw_ruins()
