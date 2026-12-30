@@ -275,25 +275,26 @@ func _draw_village() -> void:
     # The paths are deliberately narrower than the old empty cross-shaped roads.
     # Narrow, gently bending village lanes with irregular grassy shoulders.
     _draw_path_poly([
-        Vector2(398,0), Vector2(478,0), Vector2(478,310), Vector2(526,360),
-        Vector2(526,500), Vector2(490,552), Vector2(480,960), Vector2(396,960),
-        Vector2(406,552), Vector2(366,516), Vector2(366,380), Vector2(398,330)
+        Vector2(408,0), Vector2(468,0), Vector2(468,316), Vector2(506,360),
+        Vector2(506,500), Vector2(480,548), Vector2(470,960), Vector2(410,960),
+        Vector2(416,548), Vector2(382,516), Vector2(382,380), Vector2(408,330)
     ], Color("#b99a70"))
+    # A narrow, slightly uneven village lane links the homes and gardens.
     _draw_path_poly([
-        Vector2(0,438), Vector2(1280,438), Vector2(1280,506), Vector2(0,506)
+        Vector2(0,448), Vector2(1280,448), Vector2(1280,496), Vector2(0,496)
     ], Color("#b99a70"))
-    # The market square is a compact open plaza, not a second oversized road.
+    # The market square opens out around the well and stall, with soft corners.
     _draw_path_poly([
-        Vector2(526,388), Vector2(920,388), Vector2(948,414), Vector2(948,548),
-        Vector2(916,574), Vector2(526,548)
+        Vector2(506,398), Vector2(908,398), Vector2(936,420), Vector2(936,534),
+        Vector2(908,558), Vector2(506,534)
     ], Color("#c5a77c"))
     # Fine worn marks follow the lane; a few stones soften the hard edges.
     for i in range(28):
         var x := 24.0 + float((i * 79) % 1220)
-        var y := 444.0 + float((i * 23) % 48)
+        var y := 452.0 + float((i * 17) % 34)
         draw_rect(Rect2(x,y,5+(i%3)*2,2),Color("#8f7658",0.48))
-    for p in [Vector2(378,345),Vector2(493,330),Vector2(498,548),Vector2(370,548),
-        Vector2(922,420),Vector2(922,520),Vector2(250,438),Vector2(670,438)]:
+    for p in [Vector2(390,345),Vector2(480,330),Vector2(480,540),Vector2(385,540),
+        Vector2(910,420),Vector2(910,510),Vector2(250,448),Vector2(670,448)]:
         _draw_stone(p)
 
     # Distinct homes with porches, chimneys, window light and small gardens.
@@ -346,6 +347,16 @@ func _draw_village() -> void:
     _draw_pot(Vector2(960,590),Color("#e7c56e"))
     _draw_fence_rect(Rect2(55,610,175,95))
     _draw_fence_rect(Rect2(1010,570,190,115))
+    # Small lived-in yard clusters: herb rows, stepping stones and rain barrels.
+    for p in [Vector2(245,105),Vector2(245,128),Vector2(690,90),Vector2(700,112),
+        Vector2(980,275),Vector2(1002,275),Vector2(85,755),Vector2(108,755)]:
+        _draw_bush(p)
+    for p in [Vector2(235,145),Vector2(720,145),Vector2(1000,300),Vector2(115,775)]:
+        _draw_pot(p,Color("#d77b79"))
+    # Short fence runs define property edges without boxing in the walkways.
+    _draw_fence_rect(Rect2(235,72,90,54))
+    _draw_fence_rect(Rect2(690,185,112,48))
+    _draw_fence_rect(Rect2(960,650,42,105))
     # A shallow pond in the far corner, safely away from the village paths.
     _draw_pond(Vector2(65,180),Vector2(125,75))
 
