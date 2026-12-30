@@ -2,6 +2,7 @@ extends Node2D
 
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
 const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
+const EXTRACTED_WORLD_SPRITES := preload("res://assets/world_sprites.png")
 const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
 const WORLD_OBJECT_ATLAS := preload("res://assets/world_object_sprite_atlas.svg")
 const ENEMY_SPRITE_ATLAS := preload("res://assets/enemy_sprite_atlas.svg")
@@ -19,6 +20,10 @@ const ARDEN_BATTLE_TEXTURES := [
     preload("res://assets/arden_battle_uppercut.svg"),
     preload("res://assets/arden_battle_kick.svg")
 ]
+
+func _draw_extracted_sprite(cell: int, pos: Vector2, size: Vector2) -> void:
+    var source := Rect2((cell % 4) * 48, int(cell / 4) * 48, 48, 48)
+    draw_texture_rect_region(EXTRACTED_WORLD_SPRITES, Rect2(pos, size), source, Color.WHITE, false)
 
 func _draw_world_sprite(cell: int, pos: Vector2, size: Vector2, tint: Color = Color.WHITE) -> void:
     var source := Rect2((cell % 8) * 128, int(cell / 8) * 128, 128, 128)
@@ -481,12 +486,9 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # Ground is composed from authored sprite variations, never a tiled texture/material.
+    # One authored ground image fills the region; no checkerboard stamping or repeated tiles.
     var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
-    for y in range(size.y):
-        for x in range(size.x):
-            var cell := posmod(x * 7 + y * 11 + x * y, 4)
-            _draw_ground_sprite(cell, Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
+    draw_texture_rect_region(GROUND_SPRITE_ATLAS, Rect2(Vector2.ZERO, Vector2(size * TILE)), Rect2(0, 0, 128, 128), Color.WHITE, false)
 
 func _draw_village() -> void:
     # A smaller, legible village plan: narrow lanes, compact square and yards.
@@ -612,25 +614,8 @@ func _draw_ruins() -> void:
     _draw_world_sprite(22, Vector2(580,360), Vector2(70,50))
 
 func _draw_path_poly(points: Array, base_color: Color) -> void:
-    # Road is assembled only from prepared path sprites, never drawn as a polygon.
-    var min_x := INF
-    var min_y := INF
-    var max_x := -INF
-    var max_y := -INF
-    for point in points:
-        min_x = minf(min_x, point.x)
-        min_y = minf(min_y, point.y)
-        max_x = maxf(max_x, point.x)
-        max_y = maxf(max_y, point.y)
-    var y := floori(min_y / float(TILE)) * TILE
-    while y < max_y:
-        var x := floori(min_x / float(TILE)) * TILE
-        while x < max_x:
-            var center := Vector2(x + TILE * 0.5, y + TILE * 0.5)
-            if Geometry2D.is_point_in_polygon(center, points):
-                _draw_ground_sprite(8 + posmod(int(x / TILE) + int(y / TILE), 4), Vector2(x,y), Vector2(TILE,TILE))
-            x += TILE
-        y += TILE
+    # Path geometry is intentionally not procedurally painted. It will be supplied by authored path art.
+    pass
 
 func _draw_stone(pos: Vector2) -> void:
     _draw_ground_sprite(16, pos, Vector2(36,36))
@@ -639,18 +624,15 @@ func _draw_lamp(pos: Vector2) -> void:
     _draw_world_sprite(5, pos, Vector2(32,48))
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
-    var sprite := 0
-    if roof == Color("#4d6574"): sprite = 1
-    elif roof == Color("#55734f"): sprite = 2
-    elif roof == Color("#6d5948"): sprite = 3
-    _draw_world_sprite(sprite, pos, Vector2(128,128))
+    var sprite := 4
+    if roof == Color("#4d6574"): sprite = 5
+    elif roof == Color("#55734f"): sprite = 6
+    elif roof == Color("#6d5948"): sprite = 5
+    _draw_extracted_sprite(sprite, pos, Vector2(150,132))
 
 func _draw_tree(pos: Vector2, dark: bool) -> void:
-    var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 4)
-    var cell := Vector2i(variant, 6)
-    var tint := Color("#c5d4b0") if dark else Color.WHITE
-    # Atlas tree sprites include their trunks, foliage clusters and baked pixel shading.
-    draw_texture_rect_region(TREE_SPRITE_ATLAS, Rect2(pos, Vector2(128,128)), Rect2(variant * 128, 0, 128, 128), tint, false)
+    var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 3)
+    _draw_extracted_sprite(variant, pos, Vector2(116,132))
 
 func _draw_bush(pos: Vector2) -> void:
     _draw_ground_sprite(3, pos, Vector2(64,64))
@@ -690,14 +672,8 @@ func _draw_roots(pos: Vector2, width: float) -> void:
     _draw_world_sprite(23, pos, Vector2(width,64))
 
 func _draw_pond(pos: Vector2, size: Vector2) -> void:
-    # Pond is assembled from authored water and shoreline sprites.
-    var tile_size := 64.0
-    var cols := maxi(1, int(ceil(size.x * 2.0 / tile_size)))
-    var rows := maxi(1, int(ceil(size.y * 2.0 / tile_size)))
-    for y in range(rows):
-        for x in range(cols):
-            var cell := 24 + posmod(x + y, 2)
-            _draw_ground_sprite(cell, pos + Vector2(x * tile_size, y * tile_size), Vector2(tile_size,tile_size))
+    # Single prepared water sprite, stretched once instead of tiled.
+    _draw_ground_sprite(24, pos, size * 2.0)
 
 func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
     _draw_world_sprite(19, center-size*0.5, size, color)
