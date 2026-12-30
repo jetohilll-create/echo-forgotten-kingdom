@@ -455,7 +455,12 @@ func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     draw_rect(Rect2(pos+Vector2(20,50),Vector2(17,4)),Color("#5c854e"))
 func _draw_tree(pos: Vector2, dark: bool) -> void:
     # Chunky top-down tree sprite: stepped canopy, dark outline and readable trunk.
+    var variant := posmod(int(pos.x*3.0 + pos.y*5.0),3)
     var green := Color("#3e6848") if dark else Color("#477b4b")
+    if variant == 1:
+        green = Color("#4b7547") if not dark else Color("#3b6248")
+    elif variant == 2:
+        green = Color("#557b4b") if not dark else Color("#456b4b")
     var shade := green.darkened(0.25)
     var light := green.lightened(0.14)
     draw_rect(Rect2(pos+Vector2(26,82),Vector2(86,18)),Color(0.08,0.12,0.08,0.20))
@@ -481,6 +486,19 @@ func _draw_tree(pos: Vector2, dark: bool) -> void:
     # A few dark notches give the canopy a hand-built pixel-art edge.
     draw_rect(Rect2(pos+Vector2(19,48),Vector2(8,14)),shade)
     draw_rect(Rect2(pos+Vector2(105,50),Vector2(8,13)),shade)
+    # Each tree gets a distinct crown silhouette and a few leaf clusters.
+    if variant == 0:
+        draw_rect(Rect2(pos+Vector2(15,39),Vector2(15,23)),green.darkened(0.08))
+        draw_rect(Rect2(pos+Vector2(88,19),Vector2(17,19)),light)
+        draw_rect(Rect2(pos+Vector2(51,4),Vector2(14,8)),light.lightened(0.05))
+    elif variant == 1:
+        draw_rect(Rect2(pos+Vector2(24,7),Vector2(23,18)),green.lightened(0.06))
+        draw_rect(Rect2(pos+Vector2(88,53),Vector2(18,18)),green.darkened(0.10))
+        draw_rect(Rect2(pos+Vector2(48,65),Vector2(20,9)),light)
+    else:
+        draw_rect(Rect2(pos+Vector2(17,56),Vector2(21,17)),green.lightened(0.04))
+        draw_rect(Rect2(pos+Vector2(80,10),Vector2(24,17)),green.darkened(0.08))
+        draw_rect(Rect2(pos+Vector2(59,42),Vector2(19,10)),light.lightened(0.04))
 
 func _draw_path_poly(points: Array, color: Color) -> void:
     # Soft grassy shoulders sit beneath the packed earth, breaking the hard polygon edge.
