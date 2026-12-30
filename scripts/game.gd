@@ -693,20 +693,18 @@ func _draw_woodpile(pos: Vector2) -> void:
         _draw_env_cell(Vector2i(0,1), pos + Vector2(i*11,0), Vector2(12,28))
     _draw_env_cell(Vector2i(3,1), pos + Vector2(0,25), Vector2(58,8))
 func _draw_laundry(pos: Vector2) -> void:
-    draw_rect(Rect2(pos,Vector2(4,42)),Color("#674a32"))
-    draw_rect(Rect2(pos+Vector2(125,0),Vector2(4,42)),Color("#674a32"))
-    draw_line(pos+Vector2(2,5),pos+Vector2(127,5),Color("#e1d5bb"),2.0)
-    draw_rect(Rect2(pos+Vector2(20,7),Vector2(19,25)),Color("#b96670"))
-    draw_rect(Rect2(pos+Vector2(54,7),Vector2(18,25)),Color("#668ba2"))
-    draw_rect(Rect2(pos+Vector2(88,7),Vector2(20,25)),Color("#d2b86e"))
-
+    _draw_env_cell(Vector2i(0,1), pos, Vector2(8,48))
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(120,0), Vector2(8,48))
+    draw_line(pos + Vector2(4,5), pos + Vector2(124,5), Color("#e1d5bb"), 2.0)
+    _draw_env_cell(Vector2i(2,4), pos + Vector2(17,8), Vector2(24,30), Color("#b96670"))
+    _draw_env_cell(Vector2i(1,4), pos + Vector2(51,8), Vector2(24,30), Color("#668ba2"))
+    _draw_env_cell(Vector2i(3,4), pos + Vector2(85,8), Vector2(24,30), Color("#d2b86e"))
 func _draw_cart(pos: Vector2) -> void:
-    draw_rect(Rect2(pos+Vector2(4,5),Vector2(52,26)),Color("#805638"))
-    draw_rect(Rect2(pos+Vector2(9,0),Vector2(42,7)),Color("#a97a4a"))
-    draw_circle(pos+Vector2(15,35),7,Color("#4b382b"))
-    draw_circle(pos+Vector2(47,35),7,Color("#4b382b"))
-    draw_line(pos+Vector2(55,15),pos+Vector2(76,31),Color("#6d4a30"),4.0)
-
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(4,5), Vector2(52,26))
+    _draw_env_cell(Vector2i(3,1), pos + Vector2(8,0), Vector2(44,8))
+    draw_circle(pos + Vector2(15,35), 7, Color("#4b382b"))
+    draw_circle(pos + Vector2(47,35), 7, Color("#4b382b"))
+    draw_line(pos + Vector2(55,15), pos + Vector2(76,31), Color("#6d4a30"), 4.0)
 func _draw_pot(pos: Vector2, flower: Color) -> void:
     draw_rect(Rect2(pos,Vector2(16,12)),Color("#9a6547"))
     draw_rect(Rect2(pos+Vector2(2,-7),Vector2(12,8)),flower)
@@ -793,19 +791,17 @@ func _draw_fallen_log(pos: Vector2, width: float) -> void:
     _draw_env_cell(Vector2i(0,1), pos + Vector2(width-12,2), Vector2(12,20))
     _draw_env_cell(Vector2i(0,7), pos + Vector2(width*0.42,-5), Vector2(24,14))
 func _draw_notice_board(pos: Vector2) -> void:
-    draw_rect(Rect2(pos+Vector2(0,7),Vector2(5,58)),Color("#60432e"))
-    draw_rect(Rect2(pos+Vector2(48,7),Vector2(5,58)),Color("#60432e"))
-    draw_rect(Rect2(pos,Vector2(54,36)),Color("#65432e"))
-    draw_rect(Rect2(pos+Vector2(5,5),Vector2(44,25)),Color("#d8c18a"))
-    draw_rect(Rect2(pos+Vector2(10,10),Vector2(34,3)),Color("#79513a"))
-    draw_rect(Rect2(pos+Vector2(10,17),Vector2(27,3)),Color("#79513a"))
-
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(0,7), Vector2(6,58))
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(48,7), Vector2(6,58))
+    _draw_env_cell(Vector2i(3,1), pos, Vector2(54,36))
+    _draw_env_cell(Vector2i(0,4), pos + Vector2(5,5), Vector2(44,25), Color("#d8c18a"))
+    draw_rect(Rect2(pos + Vector2(10,10), Vector2(34,3)), Color("#79513a"))
+    draw_rect(Rect2(pos + Vector2(10,17), Vector2(27,3)), Color("#79513a"))
 func _draw_bench(pos: Vector2) -> void:
-    draw_rect(Rect2(pos+Vector2(5,5),Vector2(58,9)),Color("#9a7046"))
-    draw_rect(Rect2(pos+Vector2(5,16),Vector2(58,7)),Color("#765237"))
-    draw_rect(Rect2(pos+Vector2(11,23),Vector2(5,18)),Color("#59402d"))
-    draw_rect(Rect2(pos+Vector2(51,23),Vector2(5,18)),Color("#59402d"))
-
+    _draw_env_cell(Vector2i(3,1), pos + Vector2(5,5), Vector2(58,10))
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(5,16), Vector2(58,8))
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(11,23), Vector2(8,18))
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(51,23), Vector2(8,18))
 func _draw_well(pos: Vector2) -> void:
     draw_rect(Rect2(pos,Vector2(58,42)),Color("#817d70"))
     draw_rect(Rect2(pos+Vector2(7,8),Vector2(44,26)),Color("#477e91"))
