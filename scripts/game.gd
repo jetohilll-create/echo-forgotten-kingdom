@@ -3,6 +3,7 @@ extends Node2D
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
 const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.svg")
 const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
+const WORLD_OBJECT_ATLAS := preload("res://assets/world_object_sprite_atlas.svg")
 const ENEMY_SPRITE_ATLAS := preload("res://assets/enemy_sprite_atlas.svg")
 const NPC_SPRITE_ATLAS := preload("res://assets/npc_sprite_atlas.svg")
 const TILE := 32
@@ -20,6 +21,10 @@ const ARDEN_BATTLE_TEXTURES := [
 ]
 
 const ENV_CELL := 16
+func _draw_world_sprite(cell: int, pos: Vector2, size: Vector2, tint: Color = Color.WHITE) -> void:
+    var source := Rect2((cell % 8) * 128, int(cell / 8) * 128, 128, 128)
+    draw_texture_rect_region(WORLD_OBJECT_ATLAS, Rect2(pos, size), source, tint, false)
+
 func _draw_env_cell(cell: Vector2i, pos: Vector2, size: Vector2, tint: Color = Color.WHITE) -> void:
     var source := Rect2(cell.x * ENV_CELL, cell.y * ENV_CELL, ENV_CELL, ENV_CELL)
     draw_texture_rect_region(ENVIRONMENT_ATLAS, Rect2(pos, size), source, tint, false)
@@ -621,37 +626,36 @@ func _draw_ruins() -> void:
     draw_circle(Vector2(615,390),8+sin(world_time*2.0)*2.0,Color("#d9e8bb",0.7))
 
 func _draw_path_poly(points: Array, base_color: Color) -> void:
-    var polygon := PackedVector2Array()
+    var min_x := INF
+    var min_y := INF
+    var max_x := -INF
+    var max_y := -INF
     for point in points:
-        polygon.append(point)
-    draw_colored_polygon(polygon, base_color)
-    for i in range(points.size()):
-        var a: Vector2 = points[i]
-        var b: Vector2 = points[(i + 1) % points.size()]
-        draw_line(a + Vector2(0,3), b + Vector2(0,3), base_color.darkened(0.18), 3.0)
-    # Small embedded stones break up the flat lane while preserving its shape.
-    for i in range(points.size() * 2):
-        var p: Vector2 = points[i % points.size()]
-        var offset := Vector2(float((i * 19) % 31), float((i * 13) % 19))
-        draw_rect(Rect2(p + offset, Vector2(4,2)), base_color.darkened(0.12))
+        min_x = minf(min_x, point.x)
+        min_y = minf(min_y, point.y)
+        max_x = maxf(max_x, point.x)
+        max_y = maxf(max_y, point.y)
+    var y := min_y
+    while y < max_y:
+        var x := min_x
+        while x < max_x:
+            _draw_env_cell(Vector2i(2,0), Vector2(x,y), Vector2(32,32), base_color)
+            x += 32.0
+        y += 32.0
 
 func _draw_stone(pos: Vector2) -> void:
     _draw_env_cell(Vector2i(3,0), pos, Vector2(18,12))
 
 func _draw_lamp(pos: Vector2) -> void:
-    _draw_env_cell(Vector2i(3,5), pos, Vector2(22,34))
-    draw_circle(pos + Vector2(11,5), 10.0, Color("#f2cf78",0.18))
+    _draw_env_cell(Vector2i(3,5), pos, Vector2(32,48))
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
-    # Compact cottage footprint: stone foundation, timber walls, pitched roof,
-    # visible porch and a readable doorway. Keep all layers inside one footprint.
-    _draw_env_cell(Vector2i(3,0), pos + Vector2(8,48), Vector2(112,18), Color("#77766a"))
-    _draw_env_cell(Vector2i(0,4), pos + Vector2(8,20), Vector2(112,58), wall)
-    _draw_env_cell(Vector2i(2,4), pos, Vector2(128,48), roof)
-    _draw_env_cell(Vector2i(0,5), pos + Vector2(48,48), Vector2(28,30))
-    _draw_env_cell(Vector2i(1,5), pos + Vector2(18,42), Vector2(22,22))
-    _draw_env_cell(Vector2i(1,5), pos + Vector2(88,42), Vector2(22,22))
-    _draw_env_cell(Vector2i(3,5), pos + Vector2(48,70), Vector2(34,12), Color("#765237"))
+    var sprite := 0
+    if roof == Color("#4d6574"): sprite = 1
+    elif roof == Color("#55734f"): sprite = 2
+    elif roof == Color("#6d5948"): sprite = 3
+    _draw_world_sprite(sprite, pos, Vector2(128,128))
+
 func _draw_tree(pos: Vector2, dark: bool) -> void:
     var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 4)
     var cell := Vector2i(variant, 6)
@@ -664,86 +668,38 @@ func _draw_bush(pos: Vector2) -> void:
     _draw_env_cell(Vector2i(variant,7), pos, Vector2(48,32))
 
 func _draw_fence_rect(area: Rect2) -> void:
-    var step := 18.0
-    var x := area.position.x
-    while x <= area.end.x:
-        draw_rect(Rect2(x,area.position.y,5,area.size.y),Color("#765237"))
-        draw_rect(Rect2(x-2,area.position.y-2,9,5),Color("#a77a4b"))
-        x += step
-    draw_rect(Rect2(area.position.x,area.position.y+18,area.size.x,5),Color("#9a7046"))
-    draw_rect(Rect2(area.position.x,area.end.y-18,area.size.x,5),Color("#9a7046"))
+    var cols := maxi(1, int(ceil(area.size.x / 128.0)))
+    var rows := maxi(1, int(ceil(area.size.y / 128.0)))
+    for y in range(rows):
+        for x in range(cols):
+            _draw_world_sprite(4, area.position + Vector2(x*128,y*128), Vector2(128,128))
 
 func _draw_woodpile(pos: Vector2) -> void:
-    for i in range(5):
-        _draw_env_cell(Vector2i(0,1), pos + Vector2(i*11,0), Vector2(12,28))
-    _draw_env_cell(Vector2i(3,1), pos + Vector2(0,25), Vector2(58,8))
+    _draw_world_sprite(12, pos, Vector2(96,64))
+
 func _draw_laundry(pos: Vector2) -> void:
-    _draw_env_cell(Vector2i(0,1), pos, Vector2(8,48))
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(120,0), Vector2(8,48))
-    draw_line(pos + Vector2(4,5), pos + Vector2(124,5), Color("#e1d5bb"), 2.0)
-    _draw_env_cell(Vector2i(2,4), pos + Vector2(17,8), Vector2(24,30), Color("#b96670"))
-    _draw_env_cell(Vector2i(1,4), pos + Vector2(51,8), Vector2(24,30), Color("#668ba2"))
-    _draw_env_cell(Vector2i(3,4), pos + Vector2(85,8), Vector2(24,30), Color("#d2b86e"))
+    _draw_world_sprite(8, pos, Vector2(128,112))
+
 func _draw_cart(pos: Vector2) -> void:
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(4,5), Vector2(52,26))
-    _draw_env_cell(Vector2i(3,1), pos + Vector2(8,0), Vector2(44,8))
-    draw_circle(pos + Vector2(15,35), 7, Color("#4b382b"))
-    draw_circle(pos + Vector2(47,35), 7, Color("#4b382b"))
-    draw_line(pos + Vector2(55,15), pos + Vector2(76,31), Color("#6d4a30"), 4.0)
-func _draw_pot(pos: Vector2, flower: Color) -> void:
-    draw_rect(Rect2(pos,Vector2(16,12)),Color("#9a6547"))
-    draw_rect(Rect2(pos+Vector2(2,-7),Vector2(12,8)),flower)
-    draw_rect(Rect2(pos+Vector2(7,-12),Vector2(3,8)),Color("#57884b"))
+    _draw_world_sprite(7, pos, Vector2(96,96))
+
+func _draw_pot(pos: Vector2) -> void:
+    _draw_world_sprite(14, pos, Vector2(48,48))
 
 func _draw_rock_cluster(pos: Vector2, scale: float) -> void:
-    # Layered angular boulders with chipped highlights and moss along the shaded edge.
-    var s := scale
-    draw_rect(Rect2(pos+Vector2(4,38)*s,Vector2(88,12)*s),Color(0.06,0.09,0.07,0.24))
-    draw_colored_polygon(PackedVector2Array([
-        pos+Vector2(2,30)*s,pos+Vector2(12,13)*s,pos+Vector2(31,5)*s,
-        pos+Vector2(48,12)*s,pos+Vector2(58,29)*s,pos+Vector2(49,43)*s,
-        pos+Vector2(12,43)*s
-    ]),Color("#565e58"))
-    draw_colored_polygon(PackedVector2Array([
-        pos+Vector2(20,27)*s,pos+Vector2(27,10)*s,pos+Vector2(43,13)*s,
-        pos+Vector2(51,29)*s,pos+Vector2(43,37)*s,pos+Vector2(19,37)*s
-    ]),Color("#85877a"))
-    draw_rect(Rect2(pos+Vector2(27,13)*s,Vector2(14,4)*s),Color("#b1ad96"))
-    draw_rect(Rect2(pos+Vector2(8,31)*s,Vector2(15,4)*s),Color("#6e7766"))
-    draw_rect(Rect2(pos+Vector2(35,38)*s,Vector2(25,4)*s),Color("#496c46"))
-    draw_rect(Rect2(pos+Vector2(57,30)*s,Vector2(13,5)*s),Color("#5a7c49"))
+    _draw_world_sprite(19, pos, Vector2(112,96)*scale)
 
 func _draw_moss_patch(pos: Vector2, scale: float) -> void:
-    # Irregular low moss and grass tufts blend into the forest floor.
-    var s := scale
-    draw_colored_polygon(PackedVector2Array([
-        pos+Vector2(0,14)*s,pos+Vector2(13,5)*s,pos+Vector2(31,8)*s,
-        pos+Vector2(46,2)*s,pos+Vector2(63,13)*s,pos+Vector2(51,23)*s,
-        pos+Vector2(17,25)*s
-    ]),Color("#456c45",0.76))
-    for i in range(5):
-        var x := float(i)*11.0
-        draw_line(pos+Vector2(x+8,15)*s,pos+Vector2(x+4,5+(i%2)*3)*s,Color("#91aa60"),2.0)
-        draw_rect(Rect2(pos+Vector2(x+10,16)*s,Vector2(4,3)*s),Color("#a3b96a"))
+    _draw_world_sprite(16, pos, Vector2(96,64)*scale)
 
 func _draw_fern(pos: Vector2) -> void:
-    # Ferns are sampled from the environment atlas to keep their pixel edges crisp.
-    _draw_env_cell(Vector2i(1,7), pos, Vector2(48,48))
+    _draw_world_sprite(13, pos, Vector2(72,72))
+
 func _draw_mushrooms(pos: Vector2) -> void:
-    # Two mushroom variants share the same native 16px atlas scale.
-    _draw_env_cell(Vector2i(2,7), pos, Vector2(32,32))
-    _draw_env_cell(Vector2i(3,7), pos + Vector2(20,8), Vector2(32,32))
+    _draw_world_sprite(14, pos, Vector2(64,64))
+
 func _draw_roots(pos: Vector2, width: float) -> void:
-    # Exposed roots radiate from a trunk base without blocking the path silhouette.
-    draw_rect(Rect2(pos+Vector2(8,18),Vector2(width-8,5)),Color("#493526"))
-    draw_colored_polygon(PackedVector2Array([
-        pos+Vector2(5,18),pos+Vector2(0,29),pos+Vector2(18,25),
-        pos+Vector2(28,19),pos+Vector2(37,27),pos+Vector2(48,24),
-        pos+Vector2(width,18),pos+Vector2(width-5,14)
-    ]),Color("#765238"))
-    draw_line(pos+Vector2(9,22),pos+Vector2(23,20),Color("#a0784e"),2.0)
-    draw_line(pos+Vector2(43,22),pos+Vector2(57,19),Color("#98704a"),2.0)
-    draw_rect(Rect2(pos+Vector2(16,25),Vector2(9,3)),Color("#5b7544"))
+    _draw_world_sprite(23, pos, Vector2(width,64))
 
 func _draw_pond(pos: Vector2, size: Vector2) -> void:
     # Water tile variants are tiled with shoreline corners from the environment atlas.
@@ -758,54 +714,28 @@ func _draw_pond(pos: Vector2, size: Vector2) -> void:
             _draw_env_cell(cell, pos + Vector2(x * tile_size, y * tile_size), Vector2(tile_size,tile_size))
 
 func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
-    draw_colored_polygon(PackedVector2Array([
-        center+Vector2(-size.x*0.5,0),center+Vector2(-size.x*0.35,-size.y*0.35),
-        center+Vector2(0,-size.y*0.5),center+Vector2(size.x*0.35,-size.y*0.35),
-        center+Vector2(size.x*0.5,0),center+Vector2(size.x*0.35,size.y*0.35),
-        center+Vector2(0,size.y*0.5),center+Vector2(-size.x*0.35,size.y*0.35)
-    ]),color)
+    _draw_world_sprite(19, center-size*0.5, size, color)
 
 func _draw_bridge(pos: Vector2, width: float) -> void:
-    # Bridge and railing are drawn from the matching wooden atlas piece.
-    _draw_env_cell(Vector2i(0,3), pos, Vector2(width,32))
+    _draw_world_sprite(20, pos, Vector2(width,64))
 
 func _draw_fallen_log(pos: Vector2, width: float) -> void:
-    # Bark and cut ends use the wooden plank atlas tile, not flat placeholder rectangles.
-    _draw_env_cell(Vector2i(3,1), pos, Vector2(width,24))
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(0,2), Vector2(12,20))
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(width-12,2), Vector2(12,20))
-    _draw_env_cell(Vector2i(0,7), pos + Vector2(width*0.42,-5), Vector2(24,14))
+    _draw_world_sprite(12, pos, Vector2(width,48))
+
 func _draw_notice_board(pos: Vector2) -> void:
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(0,7), Vector2(6,58))
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(48,7), Vector2(6,58))
-    _draw_env_cell(Vector2i(3,1), pos, Vector2(54,36))
-    _draw_env_cell(Vector2i(0,4), pos + Vector2(5,5), Vector2(44,25), Color("#d8c18a"))
-    draw_rect(Rect2(pos + Vector2(10,10), Vector2(34,3)), Color("#79513a"))
-    draw_rect(Rect2(pos + Vector2(10,17), Vector2(27,3)), Color("#79513a"))
+    _draw_world_sprite(9, pos, Vector2(80,112))
+
 func _draw_bench(pos: Vector2) -> void:
-    _draw_env_cell(Vector2i(3,1), pos + Vector2(5,5), Vector2(58,10))
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(5,16), Vector2(58,8))
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(11,23), Vector2(8,18))
-    _draw_env_cell(Vector2i(0,1), pos + Vector2(51,23), Vector2(8,18))
+    _draw_world_sprite(11, pos, Vector2(80,64))
+
 func _draw_well(pos: Vector2) -> void:
-    draw_rect(Rect2(pos,Vector2(58,42)),Color("#817d70"))
-    draw_rect(Rect2(pos+Vector2(7,8),Vector2(44,26)),Color("#477e91"))
-    draw_rect(Rect2(pos+Vector2(5,-8),Vector2(48,8)),Color("#63472f"))
+    _draw_world_sprite(5, pos, Vector2(112,112))
 
 func _draw_stall(pos: Vector2) -> void:
-    draw_rect(Rect2(pos,Vector2(72,48)),Color("#805438"))
-    draw_rect(Rect2(pos+Vector2(-5,-8),Vector2(82,14)),Color("#a94e43"))
-    draw_rect(Rect2(pos+Vector2(8,15),Vector2(56,8)),Color("#d5bd79"))
+    _draw_world_sprite(6, pos, Vector2(112,112))
 
 func _draw_flowers(pos: Vector2) -> void:
-    # Small readable flower clump: stems, leaves and varied blossoms.
-    for i in range(5):
-        var p := pos + Vector2((i%3)*9,(i/3)*10)
-        var petal: Color = [Color("#e7c56e"),Color("#d77b79"),Color("#a9c5d0"),Color("#d8c4e7"),Color("#f0d7a1")][i]
-        draw_line(p+Vector2(3,7),p+Vector2(3,14),Color("#547d49"),2.0)
-        draw_rect(Rect2(p+Vector2(-2,10),Vector2(5,2)),Color("#719652"))
-        draw_rect(Rect2(p+Vector2(1,1),Vector2(5,5)),petal)
-        draw_rect(Rect2(p+Vector2(3,3),Vector2(2,2)),Color("#72543a"))
+    _draw_world_sprite(14, pos, Vector2(48,48))
 
 func _draw_people() -> void:
     var list := npcs if zone == "village" else (ruins_npcs if zone == "ruins" else forest_npcs)
