@@ -9,7 +9,9 @@ const ARDEN_BATTLE_TEXTURES := [
     preload("res://assets/arden_battle.svg"),
     preload("res://assets/arden_battle_frame_1.svg"),
     preload("res://assets/arden_battle_frame_2.svg"),
-    preload("res://assets/arden_battle_frame_3.svg")
+    preload("res://assets/arden_battle_frame_3.svg"),
+    preload("res://assets/arden_battle_uppercut.svg"),
+    preload("res://assets/arden_battle_kick.svg")
 ]
 
 var zone := "village"
@@ -345,9 +347,9 @@ func _battle_action(action: String) -> void:
                 battle_log = "Недостаточно духа: Шквал требует 5."
                 return
             spirit -= 5
-            for i in range(3):
+            for i in range(4):
                 damage += randi_range(4, 6) + arden_level - 1
-            action_text = "Шквал ударов: три попадания, %d урона." % damage
+            action_text = "Шквал ударов: четыре приёма, %d урона." % damage
         "potion":
             if potions <= 0 or hp >= max_hp:
                 battle_log = "Зелье нельзя использовать сейчас."
@@ -1155,7 +1157,14 @@ func _draw_battle(view: Vector2) -> void:
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         var anim_duration := 0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)
         var anim_progress := 1.0 - clampf(battle_anim_time / anim_duration,0.0,1.0)
-        arden_frame = mini(3,int(anim_progress * 4.0))
+        if battle_anim_kind == "combo":
+            # Jab left, jab right, uppercut, spinning kick.
+            var combo_frames := [1,2,4,5]
+            arden_frame = combo_frames[mini(3,int(anim_progress * 4.0))]
+        elif battle_anim_kind == "heavy":
+            arden_frame = 4 if anim_progress < 0.72 else 0
+        else:
+            arden_frame = 1 if anim_progress < 0.5 else 0
     draw_texture_rect(ARDEN_BATTLE_TEXTURES[arden_frame],Rect2(arden_x-lunge,arden_y,88,112),false)
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         var fist_x := arden_x + 80.0 - lunge
