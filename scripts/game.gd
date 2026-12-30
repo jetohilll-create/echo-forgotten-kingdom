@@ -1,7 +1,7 @@
 extends Node2D
 
-const ARDEN_WALK_ATLAS := preload("res://assets/arden_walk_atlas.png")
-const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.png")
+const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
+const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.svg")
 const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
@@ -858,9 +858,8 @@ func _draw_people() -> void:
             "scout": tint = Color("#9dbb91")
             "hermit": tint = Color("#c6a17b")
             "guardian": tint = Color("#c8c8b7")
-        var frame := int(floor(world_time * 4.0 + float(i))) % 4
-        var source := Rect2(frame * 64, 0, 64, 72)
-        draw_texture_rect_region(ARDEN_WALK_ATLAS, Rect2(p + Vector2(-16,-20),Vector2(48,54)), source, tint, false)
+        var frame := int(floor(world_time * 1.5 + float(i))) % ARDEN_WALK_TEXTURES.size()
+        draw_texture_rect(ARDEN_WALK_TEXTURES[frame], Rect2(p + Vector2(-16,-20),Vector2(48,54)), false, tint)
         draw_string(ThemeDB.fallback_font, p + Vector2(-18,-24), npc.name, HORIZONTAL_ALIGNMENT_LEFT, 100, 11, Color("#f4e5bf"))
 func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, residents: Array) -> Vector2:
     var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else (Vector2(RUINS_SIZE * TILE) if zone == "ruins" else Vector2(FOREST_SIZE * TILE))
@@ -897,16 +896,11 @@ func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, reside
 func _draw_arden() -> void:
     # Real 4x4 Arden walk sheet: rows are down, left, right, up.
     # Each atlas cell is 64x72; all frames share one fixed destination rectangle.
-    var frame := 0
-    if player_moving:
-        frame = int(floor(world_time * 8.0)) % 4
-    var row := 0
-    if absf(facing.x) > absf(facing.y):
-        row = 1 if facing.x < 0.0 else 2
-    elif facing.y < 0.0:
-        row = 3
-    var source := Rect2(frame * 64, row * 72, 64, 72)
-    draw_texture_rect_region(ARDEN_WALK_ATLAS, Rect2(player_pos + Vector2(-16, -34), Vector2(64, 72)), source, Color.WHITE, false)
+    var frame := int(floor(world_time * (8.0 if player_moving else 1.5))) % ARDEN_WALK_TEXTURES.size()
+    var sprite_flip := facing.x < 0.0
+    var sprite := ARDEN_WALK_TEXTURES[frame]
+    var destination := Rect2(player_pos + Vector2(-16,-34), Vector2(64,72))
+    draw_texture_rect(sprite, destination, sprite_flip, Color.WHITE)
 
 func _draw_hud(view: Vector2) -> void:
     draw_rect(Rect2(12,12,300,76),Color("#17231e",0.88))
