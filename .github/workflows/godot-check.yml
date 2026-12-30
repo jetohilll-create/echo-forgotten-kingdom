@@ -35,12 +35,20 @@ jobs:
           set -o pipefail
           mkdir -p artifacts
           "$GODOT_BIN" --headless --editor --path . --quit 2>&1 | tee artifacts/editor-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" artifacts/editor-import.log; then
+            echo "GDScript errors were found during editor import."
+            exit 1
+          fi
 
       - name: Run project smoke test
         shell: bash
         run: |
           set -o pipefail
           timeout 45s "$GODOT_BIN" --headless --path . --quit-after 180 2>&1 | tee artifacts/runtime.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" artifacts/runtime.log; then
+            echo "GDScript errors were found during runtime."
+            exit 1
+          fi
 
       - name: Upload validation logs
         if: always()
