@@ -1002,8 +1002,8 @@ func _draw_battle(view: Vector2) -> void:
     # Subtle cloak flutter while waiting; brief fist-clap every five seconds.
     if battle_anim_time <= 0.0:
         var cloak_sway := sin(world_time * 1.7) * 2.0
-        draw_rect(Rect2(arden_x+9+cloak_sway,arden_y+69,5,13),Color("#6c8098"))
-        draw_rect(Rect2(arden_x+74-cloak_sway,arden_y+69,5,13),Color("#6c8098"))
+        draw_rect(Rect2(arden_x+9+cloak_sway,arden_y+69,5,13),Color("#536b3e"))
+        draw_rect(Rect2(arden_x+74-cloak_sway,arden_y+69,5,13),Color("#536b3e"))
         if fposmod(battle_idle_time,5.0) < 0.32:
             draw_rect(Rect2(arden_x+28,arden_y+65,12,9),Color("#ead6b4"))
             draw_rect(Rect2(arden_x+48,arden_y+65,12,9),Color("#ead6b4"))
