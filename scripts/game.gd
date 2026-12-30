@@ -695,20 +695,17 @@ func _draw_tree(pos: Vector2, dark: bool) -> void:
         draw_rect(Rect2(pos+Vector2(59,42),Vector2(19,10)),light.lightened(0.04))
 
 func _draw_path_poly(points: Array, color: Color) -> void:
-    # Soft grassy shoulders sit beneath the packed earth, breaking the hard polygon edge.
-    var shoulder := PackedVector2Array()
-    for point in points:
-        var p: Vector2 = point
-        shoulder.append(p + Vector2(-5,-4))
-    for j in range(points.size()-1,-1,-1):
-        var p: Vector2 = points[j]
-        shoulder.append(p + Vector2(5,4))
-    draw_colored_polygon(shoulder,Color("#617f50",0.48))
-    draw_colored_polygon(PackedVector2Array(points),color)
+    # Roads are rendered as layered thick strokes; this avoids invalid polygon
+    # triangulation on the hand-drawn concave village and forest paths.
+    if points.size() < 2:
+        return
     for i in range(points.size()):
         var a: Vector2 = points[i]
         var b: Vector2 = points[(i + 1) % points.size()]
-        draw_line(a,b,color.darkened(0.12),3.0)
+        draw_line(a,b,Color("#617f50",0.48),82.0,true)
+        draw_line(a,b,color,72.0,true)
+        draw_line(a,b,color.lightened(0.05),64.0,true)
+        draw_line(a,b,color.darkened(0.12),3.0,true)
         # Repeated worn marks follow each edge and read as compact pixel clusters.
         var segment := b-a
         if segment.length() > 20.0:
@@ -1087,7 +1084,8 @@ func _draw_hud(view: Vector2) -> void:
     draw_string(ThemeDB.fallback_font,Vector2(26,77),"Золото %d   Зелья %d" % [gold,potions],HORIZONTAL_ALIGNMENT_LEFT,280,12,Color("#e8d8b2"))
     draw_rect(Rect2(12,view.y-48,view.x-24,36),Color("#17231e",0.78))
     draw_string(ThemeDB.fallback_font,Vector2(24,view.y-25),message,HORIZONTAL_ALIGNMENT_LEFT,view.x-48,14,Color("#f4e5bf"))
-    draw_string(ThemeDB.fallback_font,Vector2(view.x-270,30),zone.to_upper(),HORIZONTAL_ALIGNMENT_RIGHT,250,14,Color("#f4e5bf"))
+    var zone_label := "ЛУННЫЙ РУЧЕЙ" if zone == "village" else ("СЕВЕРНЫЕ РУИНЫ" if zone == "ruins" else "ШЕПЧУЩИЙ ЛЕС")
+    draw_string(ThemeDB.fallback_font,Vector2(view.x-270,30),zone_label,HORIZONTAL_ALIGNMENT_RIGHT,250,14,Color("#f4e5bf"))
 
 func _draw_touch_controls(view: Vector2) -> void:
     var joy := Vector2(112, view.y - 132)
