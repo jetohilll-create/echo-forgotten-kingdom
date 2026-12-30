@@ -1192,20 +1192,25 @@ func _draw_battle(view: Vector2) -> void:
             draw_circle(Vector2(view.x*0.64,view.y*0.52),11.0,Color("#fff0b0",0.65))
     var slime_x := view.x * 0.67
     var slime_y := view.y * 0.53
+    var enemy_bob := sin(world_time * 2.8) * 2.0
     var slime_scale := 1.0 + pulse * 0.012
+    var enemy_lunge := 0.0
     if enemy_charge:
         slime_scale += 0.13
+        enemy_lunge = -7.0 + sin(world_time * 12.0) * 3.0
     if battle_anim_time > 0.0 and battle_anim_kind == "enemy_blast":
         slime_scale += 0.18
+        enemy_lunge = -24.0
+    slime_y += enemy_bob
     var slime_size := Vector2(100,60) * slime_scale
     if enemy_kind == "slime":
-        draw_rect(Rect2(slime_x,slime_y+60-slime_size.y,slime_size.x,slime_size.y),Color("#d8cf42"))
-        draw_rect(Rect2(slime_x+30,slime_y+5,10,10),Color("#17231e"))
-        draw_rect(Rect2(slime_x+68,slime_y+5,10,10),Color("#17231e"))
-        draw_rect(Rect2(slime_x+24,slime_y+30,52,5),Color("#9a8d31"))
+        draw_rect(Rect2(slime_x+enemy_lunge,slime_y+60-slime_size.y,slime_size.x,slime_size.y),Color("#d8cf42"))
+        draw_rect(Rect2(slime_x+30+enemy_lunge,slime_y+5,10,10),Color("#17231e"))
+        draw_rect(Rect2(slime_x+68+enemy_lunge,slime_y+5,10,10),Color("#17231e"))
+        draw_rect(Rect2(slime_x+24+enemy_lunge,slime_y+30,52,5),Color("#9a8d31"))
     elif enemy_kind == "beetle":
-        draw_rect(Rect2(slime_x+8,slime_y+12,84,48),Color("#426b43"))
-        draw_rect(Rect2(slime_x+17,slime_y+4,66,48),Color("#628b4d"))
+        draw_rect(Rect2(slime_x+8+enemy_lunge,slime_y+12,84,48),Color("#426b43"))
+        draw_rect(Rect2(slime_x+17+enemy_lunge,slime_y+4,66,48),Color("#628b4d"))
         draw_rect(Rect2(slime_x+27,slime_y+17,10,9),Color("#f0d47a"))
         draw_rect(Rect2(slime_x+64,slime_y+17,10,9),Color("#f0d47a"))
         draw_rect(Rect2(slime_x+3,slime_y+43,22,8),Color("#344c36"))
@@ -1213,10 +1218,11 @@ func _draw_battle(view: Vector2) -> void:
         draw_line(Vector2(slime_x+31,slime_y+7),Vector2(slime_x+50,slime_y-5),Color("#b0c477"),4.0)
         draw_line(Vector2(slime_x+69,slime_y+7),Vector2(slime_x+52,slime_y-5),Color("#b0c477"),4.0)
     elif enemy_kind == "guardian":
-        draw_rect(Rect2(slime_x+15,slime_y+3,70,62),Color("#777d78"))
-        draw_rect(Rect2(slime_x+23,slime_y-9,54,30),Color("#a6a18b"))
-        draw_rect(Rect2(slime_x+29,slime_y+3,10,8),Color("#e4c66e"))
-        draw_rect(Rect2(slime_x+61,slime_y+3,10,8),Color("#e4c66e"))
+        var guardian_raise := 13.0 if enemy_charge else (24.0 if battle_anim_time > 0.0 and battle_anim_kind == "enemy_blast" else 0.0)
+        draw_rect(Rect2(slime_x+15+enemy_lunge,slime_y+3-guardian_raise,70,62+guardian_raise),Color("#777d78"))
+        draw_rect(Rect2(slime_x+23+enemy_lunge,slime_y-9-guardian_raise,54,30),Color("#a6a18b"))
+        draw_rect(Rect2(slime_x+29+enemy_lunge,slime_y+3-guardian_raise,10,8),Color("#e4c66e"))
+        draw_rect(Rect2(slime_x+61+enemy_lunge,slime_y+3-guardian_raise,10,8),Color("#e4c66e"))
         draw_rect(Rect2(slime_x+4,slime_y+24,18,34),Color("#626d6a"))
         draw_rect(Rect2(slime_x+78,slime_y+24,18,34),Color("#626d6a"))
         draw_rect(Rect2(slime_x+34,slime_y+34,32,8),Color("#d0bd83"))
