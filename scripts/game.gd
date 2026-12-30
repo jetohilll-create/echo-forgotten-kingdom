@@ -22,6 +22,7 @@ var arden_level := 1
 var arden_exp := 0
 var exp_to_next := 30
 var guarding := false
+var enemy_charge := false
 var message := "Ты прибыл в Лунный Ручей. Поговори с Мэрой у колодца."
 var dialog_open := false
 var dialog_text := ""
@@ -134,9 +135,11 @@ func _handle_touch_button(position: Vector2) -> void:
         _battle_action("guard")
     elif position.distance_to(base + Vector2(-112, -45)) < 43:
         if in_battle:
-            _battle_action("hit")
+            _battle_action("heavy")
         else:
             _interact()
+    elif position.distance_to(base + Vector2(-112, -105)) < 43:
+        _battle_action("combo")
 
 func _unhandled_key_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
@@ -156,8 +159,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
         elif event.keycode == KEY_4 and in_battle:
             _battle_action("combo")
         elif event.keycode == KEY_ESCAPE:
-            if dialog_open: dialog_open = false
-            elif in_battle: in_battle = false
+            if dialog_open:
+                dialog_open = false
+            elif in_battle:
+                battle_log = "Отступить сейчас нельзя. Выбери действие."
 
 func _interact() -> void:
     var candidates := npcs if zone == "village" else forest_npcs
@@ -203,6 +208,7 @@ func _start_battle() -> void:
     enemy_hp = 24
     enemy_turn = 0
     guarding = false
+    enemy_charge = false
     battle_log = "Лесной слизень выпрыгивает из травы! Твой ход."
 
 func _battle_action(action: String) -> void:
@@ -252,13 +258,28 @@ func _battle_action(action: String) -> void:
 
     enemy_turn += 1
     var incoming := randi_range(3, 6) + int(enemy_turn / 4)
-    if guarding:
-        incoming = maxi(1, int(ceil(float(incoming) * 0.35)))
-        guarding = false
-        battle_log += "\nЗащита снизила урон до %d." % incoming
+    var enemy_message := ""
+    if enemy_charge:
+        incoming = randi_range(8, 11)
+        enemy_message = "Слизень выпускает заряженный плевок!"
+        enemy_charge = false
+    elif enemy_turn % 3 == 0:
+        enemy_charge = true
+        enemy_message = "Слизень раздувается и готовит сильную атаку!"
+        incoming = 0
     else:
-        battle_log += "\nСлизень атакует: %d урона." % incoming
+        enemy_message = "Слизень атакует."
+    if guarding and incoming > 0:
+        incoming = maxi(1, int(ceil(float(incoming) * 0.35)))
+        battle_log += "\nЗащита снизила урон до %d. %s" % [incoming, enemy_message]
+        guarding = false
+    elif incoming > 0:
+        battle_log += "\n%s Урон: %d." % [enemy_message, incoming]
+    else:
+        battle_log += "\n%s" % enemy_message
     hp = maxi(0, hp - incoming)
+    if action == "hit":
+        spirit = mini(10, spirit + 1)
     if hp <= 0:
         hp = max_hp
         in_battle = false
@@ -271,15 +292,16 @@ func _win_battle() -> void:
     quest_stage = maxi(quest_stage, 2)
     gold += 8
     arden_exp += 18
-    var level_message := ""
-    if arden_exp >= exp_to_next:
+    var level_messages: Array[String] = []
+    while arden_exp >= exp_to_next:
         arden_exp -= exp_to_next
         arden_level += 1
         exp_to_next = 30 + (arden_level - 1) * 20
         max_hp += 5
         hp = max_hp
         spirit = mini(10, spirit + 2)
-        level_message = " Новый уровень! Арден достиг %d уровня." % arden_level
+        level_messages.append("Уровень %d!" % arden_level)
+    var level_message := " " + " ".join(level_messages) if not level_messages.is_empty() else ""
     message = "Слизень побеждён! +8 золота, +18 опыта.%s Вернись к Мэре." % level_message
 
 func _draw() -> void:
@@ -960,7 +982,8 @@ func _draw_touch_controls(view: Vector2) -> void:
     _draw_touch_button(base, "E", Color("#d4a84e"), 48)
     _draw_touch_button(base + Vector2(-105, 50), "З", Color("#5b91a6"), 37)
     _draw_touch_button(base + Vector2(-10, -105), "Щ", Color("#718c70"), 37)
-    _draw_touch_button(base + Vector2(-112, -45), "↗", Color("#a66a59"), 34)
+    _draw_touch_button(base + Vector2(-112, -45), "С", Color("#a66a59"), 34)
+    _draw_touch_button(base + Vector2(-112, -105), "Ш", Color("#9a6aa0"), 34)
 
 func _draw_touch_button(center: Vector2, label: String, tint: Color, radius: float) -> void:
     draw_circle(center, radius, Color(0.05, 0.07, 0.06, 0.48))
