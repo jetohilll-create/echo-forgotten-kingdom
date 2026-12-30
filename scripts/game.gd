@@ -621,18 +621,19 @@ func _draw_forest() -> void:
     _draw_moss_patch(Vector2(1800,430),0.9)
 
 func _draw_ruins() -> void:
-    _draw_path_poly([Vector2(560,0),Vector2(660,0),Vector2(660,760),Vector2(560,760)],Color("#9b8e70"))
-    _draw_path_poly([Vector2(160,330),Vector2(1060,330),Vector2(1060,420),Vector2(160,420)],Color("#9b8e70"))
+    # Ancient halls use the same pixel tile language as the village, with worn stone slabs.
+    _draw_path_poly([Vector2(560,0),Vector2(660,0),Vector2(660,760),Vector2(560,760)],Color("#777d73"))
+    _draw_path_poly([Vector2(160,330),Vector2(1060,330),Vector2(1060,420),Vector2(160,420)],Color("#777d73"))
     for p in [Vector2(150,110),Vector2(760,110),Vector2(150,590),Vector2(760,590)]:
-        draw_rect(Rect2(p,Vector2(190,90)),Color("#3e4843"))
-        draw_rect(Rect2(p+Vector2(12,10),Vector2(166,70)),Color("#777b6c"))
-        for k in range(4): draw_rect(Rect2(p+Vector2(18+k*42,18),Vector2(5,54)),Color("#565e54"))
+        _draw_env_cell(Vector2i(3,0),p,Vector2(190,90),Color("#a6aa9b"))
+        _draw_env_cell(Vector2i(3,0),p+Vector2(12,10),Vector2(166,70),Color("#c0bba1"))
+        for k in range(4):
+            _draw_env_cell(Vector2i(3,0),p+Vector2(18+k*42,18),Vector2(10,54),Color("#666d65"))
     for p in [Vector2(430,230),Vector2(760,230),Vector2(430,500),Vector2(760,500)]:
-        draw_rect(Rect2(p,Vector2(34,64)),Color("#8c907e"))
-        draw_rect(Rect2(p+Vector2(5,8),Vector2(24,48)),Color("#a8a58b"))
-    draw_rect(Rect2(540,330,150,110),Color("#39433e"))
-    draw_rect(Rect2(552,340,126,90),Color("#8a866d"))
-    draw_rect(Rect2(580,360,70,50),Color("#4f6961"))
+        _draw_env_cell(Vector2i(3,0),p,Vector2(34,64),Color("#a9a994"))
+        _draw_env_cell(Vector2i(3,0),p+Vector2(5,8),Vector2(24,48),Color("#c1bda5"))
+    _draw_env_cell(Vector2i(3,0),Vector2(540,330),Vector2(150,110),Color("#9b9b87"))
+    _draw_env_cell(Vector2i(1,5),Vector2(580,360),Vector2(70,50),Color("#526b70"))
     draw_colored_polygon(PackedVector2Array([Vector2(615,365),Vector2(640,390),Vector2(615,415),Vector2(590,390)]),Color("#d4c17b"))
     draw_circle(Vector2(615,390),8+sin(world_time*2.0)*2.0,Color("#d9e8bb",0.7))
 
