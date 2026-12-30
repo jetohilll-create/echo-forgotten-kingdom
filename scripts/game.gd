@@ -45,6 +45,7 @@ var guarding := false
 var enemy_charge := false
 var battle_anim_time := 0.0
 var battle_anim_kind := ""
+var battle_idle_time := 0.0
 var battle_flash := 0.0
 var message := "Ты прибыл в Лунный Ручей. Поговори с Мэрой у колодца."
 var dialog_open := false
@@ -85,6 +86,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     world_time += delta
     battle_anim_time = maxf(0.0, battle_anim_time - delta)
+    if in_battle and battle_anim_time <= 0.0:
+        battle_idle_time += delta
     battle_flash = maxf(0.0, battle_flash - delta)
     if not in_battle and not dialog_open:
         _move_player(delta)
@@ -367,6 +370,7 @@ func _battle_action(action: String) -> void:
     if action != "guard":
         enemy_hp = maxi(0, enemy_hp - damage)
         battle_anim_kind = action
+        battle_idle_time = 0.0
         battle_anim_time = 0.42 if action == "hit" else (0.62 if action == "heavy" else 0.9)
         battle_flash = 0.16
     battle_log = action_text
@@ -1166,6 +1170,15 @@ func _draw_battle(view: Vector2) -> void:
         else:
             arden_frame = 1 if anim_progress < 0.5 else 0
     draw_texture_rect(ARDEN_BATTLE_TEXTURES[arden_frame],Rect2(arden_x-lunge,arden_y,88,112),false)
+    # Subtle cloak flutter while waiting; brief fist-clap every five seconds.
+    if battle_anim_time <= 0.0:
+        var cloak_sway := sin(world_time * 1.7) * 2.0
+        draw_rect(Rect2(arden_x+9+cloak_sway,arden_y+69,5,13),Color("#6c8098"))
+        draw_rect(Rect2(arden_x+74-cloak_sway,arden_y+69,5,13),Color("#6c8098"))
+        if fposmod(battle_idle_time,5.0) < 0.32:
+            draw_rect(Rect2(arden_x+28,arden_y+65,12,9),Color("#ead6b4"))
+            draw_rect(Rect2(arden_x+48,arden_y+65,12,9),Color("#ead6b4"))
+            draw_rect(Rect2(arden_x+39,arden_y+66,10,7),Color("#b28d68"))
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         var fist_x := arden_x + 80.0 - lunge
         var fist_y := arden_y + 70.0
