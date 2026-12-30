@@ -623,8 +623,8 @@ func _draw_ruins() -> void:
     _draw_world_sprite(22, Vector2(580,360), Vector2(70,50))
 
 func _draw_path_poly(points: Array, base_color: Color) -> void:
-    # Lay prepared dirt sprites inside the authored path polygon. The geometry only
-    # decides placement; every visible ground pixel comes from the sprite atlas.
+    # Build a fine 32px mask from the authored path polygon and choose the
+    # matching prepared dirt/grass-edge sprite for each cell.
     if points.size() < 3:
         return
     var min_x := INF
@@ -636,15 +636,34 @@ func _draw_path_poly(points: Array, base_color: Color) -> void:
         min_y = minf(min_y, point.y)
         max_x = maxf(max_x, point.x)
         max_y = maxf(max_y, point.y)
-    const PATH_TILE := 64
+    const PATH_TILE := 32
     var start_x := int(floor(min_x / PATH_TILE)) * PATH_TILE
     var start_y := int(floor(min_y / PATH_TILE)) * PATH_TILE
-    for y in range(start_y, int(ceil(max_y / PATH_TILE)) * PATH_TILE, PATH_TILE):
-        for x in range(start_x, int(ceil(max_x / PATH_TILE)) * PATH_TILE, PATH_TILE):
+    var end_x := int(ceil(max_x / PATH_TILE)) * PATH_TILE
+    var end_y := int(ceil(max_y / PATH_TILE)) * PATH_TILE
+    var inside := {}
+    for y in range(start_y, end_y, PATH_TILE):
+        for x in range(start_x, end_x, PATH_TILE):
             var center := Vector2(x + PATH_TILE * 0.5, y + PATH_TILE * 0.5)
             if Geometry2D.is_point_in_polygon(center, points):
-                var variant := posmod(int(x / PATH_TILE) * 7 + int(y / PATH_TILE) * 11, 4)
-                _draw_ground_sprite(8 + variant, Vector2(x, y), Vector2(PATH_TILE, PATH_TILE))
+                inside[Vector2i(x, y)] = true
+    for cell in inside:
+        var x: int = cell.x
+        var y: int = cell.y
+        var top_open := not inside.has(Vector2i(x, y - PATH_TILE))
+        var bottom_open := not inside.has(Vector2i(x, y + PATH_TILE))
+        var left_open := not inside.has(Vector2i(x - PATH_TILE, y))
+        var right_open := not inside.has(Vector2i(x + PATH_TILE, y))
+        var sprite := 8
+        if (top_open or bottom_open) and (left_open or right_open):
+            sprite = 11
+        elif top_open or bottom_open:
+            sprite = 9
+        elif left_open or right_open:
+            sprite = 10
+        else:
+            sprite = 8
+        _draw_ground_sprite(sprite, Vector2(x, y), Vector2(PATH_TILE, PATH_TILE))
 
 func _draw_stone(pos: Vector2) -> void:
     _draw_ground_sprite(16, pos, Vector2(36,36))
