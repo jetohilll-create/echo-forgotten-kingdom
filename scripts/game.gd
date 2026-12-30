@@ -639,10 +639,10 @@ func _draw_ruins() -> void:
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     # Composite building from the environment atlas: stone base, timber facade, roof, door and lit windows.
     _draw_env_cell(Vector2i(0,4), pos, Vector2(128,64), wall)
-    _draw_env_cell(Vector2i(5,4), pos + Vector2(-8,-22), Vector2(144,58), roof)
+    _draw_env_cell(Vector2i(2,4), pos + Vector2(-8,-22), Vector2(144,58), roof)
     _draw_env_cell(Vector2i(0,5), pos + Vector2(48,28), Vector2(32,42))
-    _draw_env_cell(Vector2i(4,5), pos + Vector2(12,24), Vector2(24,24))
-    _draw_env_cell(Vector2i(4,5), pos + Vector2(92,24), Vector2(24,24))
+    _draw_env_cell(Vector2i(1,5), pos + Vector2(12,24), Vector2(24,24))
+    _draw_env_cell(Vector2i(1,5), pos + Vector2(92,24), Vector2(24,24))
 
 func _draw_tree(pos: Vector2, dark: bool) -> void:
     var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 4)
@@ -765,8 +765,8 @@ func _draw_pond(pos: Vector2, size: Vector2) -> void:
     for y in range(rows):
         for x in range(cols):
             var cell := Vector2i(0,2)
-            if x == 0: cell.x = 5
-            elif x == cols - 1: cell.x = 6
+            if x % 2 == 0: cell.x = 0
+            else: cell.x = 1
             _draw_env_cell(cell, pos + Vector2(x * tile_size, y * tile_size), Vector2(tile_size,tile_size))
 
 func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
