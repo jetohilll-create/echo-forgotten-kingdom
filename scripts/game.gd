@@ -653,8 +653,7 @@ func _draw_tree(pos: Vector2, dark: bool) -> void:
     draw_texture_rect_region(TREE_SPRITE_ATLAS, Rect2(pos, Vector2(128,128)), Rect2(variant * 128, 0, 128, 128), tint, false)
 
 func _draw_bush(pos: Vector2) -> void:
-    var variant := posmod(int(pos.x + pos.y), 4)
-    _draw_ground_sprite(variant, pos, Vector2(48,48))
+    _draw_ground_sprite(3, pos, Vector2(64,64))
 
 func _draw_fence_rect(area: Rect2) -> void:
     var cols := maxi(1, int(ceil(area.size.x / 128.0)))
@@ -682,10 +681,10 @@ func _draw_moss_patch(pos: Vector2, scale: float) -> void:
     _draw_world_sprite(16, pos, Vector2(96,64)*scale)
 
 func _draw_fern(pos: Vector2) -> void:
-    _draw_world_sprite(13, pos, Vector2(72,72))
+    _draw_ground_sprite(32, pos, Vector2(72,72))
 
 func _draw_mushrooms(pos: Vector2) -> void:
-    _draw_world_sprite(14, pos, Vector2(64,64))
+    _draw_ground_sprite(34, pos, Vector2(64,64))
 
 func _draw_roots(pos: Vector2, width: float) -> void:
     _draw_world_sprite(23, pos, Vector2(width,64))
@@ -722,7 +721,7 @@ func _draw_stall(pos: Vector2) -> void:
     _draw_world_sprite(6, pos, Vector2(112,112))
 
 func _draw_flowers(pos: Vector2) -> void:
-    _draw_world_sprite(14, pos, Vector2(48,48))
+    _draw_ground_sprite(33, pos, Vector2(48,48))
 
 func _draw_people() -> void:
     var list := npcs if zone == "village" else (ruins_npcs if zone == "ruins" else forest_npcs)
