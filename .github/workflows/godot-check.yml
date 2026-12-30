@@ -19,12 +19,11 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Check preinstalled capture tools
+      - name: Install virtual display
         shell: bash
         run: |
-          set -euo pipefail
-          command -v xvfb-run
-          command -v ffmpeg
+          sudo apt-get update
+          sudo apt-get install -y xvfb ffmpeg
 
       - name: Download Godot 4.8
         shell: bash
