@@ -2,6 +2,7 @@ extends Node2D
 
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
 const ENVIRONMENT_ATLAS := preload("res://assets/environment_sprite_atlas.svg")
+const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
 const ENEMY_SPRITE_ATLAS := preload("res://assets/enemy_sprite_atlas.svg")
 const NPC_SPRITE_ATLAS := preload("res://assets/npc_sprite_atlas.svg")
 const TILE := 32
@@ -656,7 +657,7 @@ func _draw_tree(pos: Vector2, dark: bool) -> void:
     var cell := Vector2i(variant, 6)
     var tint := Color("#c5d4b0") if dark else Color.WHITE
     # Atlas tree sprites include their trunks, foliage clusters and baked pixel shading.
-    _draw_env_cell(cell, pos, Vector2(128,128), tint)
+    draw_texture_rect_region(TREE_SPRITE_ATLAS, Rect2(pos, Vector2(128,128)), Rect2(variant * 128, 0, 128, 128), tint, false)
 
 func _draw_bush(pos: Vector2) -> void:
     var variant := posmod(int(pos.x + pos.y), 4)
