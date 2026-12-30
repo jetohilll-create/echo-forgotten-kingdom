@@ -5,7 +5,12 @@ const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
 const FOREST_SIZE := Vector2i(60, 45)
 const RUINS_SIZE := Vector2i(38, 28)
-const ARDEN_BATTLE_TEXTURE := preload("res://assets/arden_battle.svg")
+const ARDEN_BATTLE_TEXTURES := [
+    preload("res://assets/arden_battle.svg"),
+    preload("res://assets/arden_battle_frame_1.svg"),
+    preload("res://assets/arden_battle_frame_2.svg"),
+    preload("res://assets/arden_battle_frame_3.svg")
+]
 
 var zone := "village"
 var player_pos := Vector2(9 * TILE, 10 * TILE)
@@ -1145,8 +1150,13 @@ func _draw_battle(view: Vector2) -> void:
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         lunge = 26.0 * (1.0 - battle_anim_time / (0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)))
     draw_circle(Vector2(arden_x+44-lunge,arden_y+108),13.0,Color("#202c2a",0.58))
-    # Pixel-art back-view Arden sprite; fixed dimensions keep the silhouette stable during attacks.
-    draw_texture_rect(ARDEN_BATTLE_TEXTURE,Rect2(arden_x-lunge,arden_y,88,112),false)
+    # Four-frame pixel-art attack pose cycle. The body remains anchored to one fixed canvas.
+    var arden_frame := 0
+    if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
+        var anim_duration := 0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)
+        var anim_progress := 1.0 - clampf(battle_anim_time / anim_duration,0.0,1.0)
+        arden_frame = mini(3,int(anim_progress * 4.0))
+    draw_texture_rect(ARDEN_BATTLE_TEXTURES[arden_frame],Rect2(arden_x-lunge,arden_y,88,112),false)
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         var fist_x := arden_x + 80.0 - lunge
         var fist_y := arden_y + 70.0
