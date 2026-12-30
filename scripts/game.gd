@@ -403,6 +403,14 @@ func _draw_forest() -> void:
     _draw_bridge(Vector2(1284,316),108)
     _draw_fallen_log(Vector2(430,1080),110)
     _draw_fallen_log(Vector2(1180,760),95)
+    # Small forest clearings: fern clusters, mushrooms and exposed roots.
+    for p in [Vector2(185,560),Vector2(610,500),Vector2(760,820),Vector2(1460,500),
+        Vector2(1660,940),Vector2(350,1120),Vector2(1040,1080)]:
+        _draw_fern(p)
+    for p in [Vector2(500,610),Vector2(900,600),Vector2(1370,1080),Vector2(1770,900)]:
+        _draw_mushrooms(p)
+    _draw_roots(Vector2(690,165),58)
+    _draw_roots(Vector2(1460,300),72)
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     # Shadow, timber frame and wall.
@@ -557,6 +565,41 @@ func _draw_pot(pos: Vector2, flower: Color) -> void:
     draw_rect(Rect2(pos,Vector2(16,12)),Color("#9a6547"))
     draw_rect(Rect2(pos+Vector2(2,-7),Vector2(12,8)),flower)
     draw_rect(Rect2(pos+Vector2(7,-12),Vector2(3,8)),Color("#57884b"))
+
+func _draw_fern(pos: Vector2) -> void:
+    # Fan-shaped fern leaves with alternating greens and a visible central stem.
+    draw_rect(Rect2(pos+Vector2(10,22),Vector2(28,5)),Color(0.08,0.12,0.08,0.20))
+    draw_line(pos+Vector2(23,25),pos+Vector2(23,3),Color("#557b45"),3.0)
+    for i in range(4):
+        var y := 20.0-float(i)*5.0
+        draw_line(pos+Vector2(23,y),pos+Vector2(7,y-7),Color("#477b49"),3.0)
+        draw_line(pos+Vector2(23,y),pos+Vector2(39,y-7),Color("#56894c"),3.0)
+        draw_rect(Rect2(pos+Vector2(6,y-9),Vector2(7,3)),Color("#83a95d"))
+        draw_rect(Rect2(pos+Vector2(34,y-9),Vector2(7,3)),Color("#719d54"))
+    draw_rect(Rect2(pos+Vector2(20,1),Vector2(6,5)),Color("#a3b96a"))
+
+func _draw_mushrooms(pos: Vector2) -> void:
+    # Tiny mushroom groups add scale and warm accents to shaded clearings.
+    draw_rect(Rect2(pos+Vector2(2,20),Vector2(42,5)),Color(0.08,0.12,0.08,0.18))
+    draw_rect(Rect2(pos+Vector2(11,10),Vector2(5,12)),Color("#e4d7b4"))
+    draw_rect(Rect2(pos+Vector2(7,6),Vector2(13,6)),Color("#b85e54"))
+    draw_rect(Rect2(pos+Vector2(9,4),Vector2(9,3)),Color("#d77b70"))
+    draw_rect(Rect2(pos+Vector2(29,14),Vector2(4,8)),Color("#e4d7b4"))
+    draw_rect(Rect2(pos+Vector2(25,11),Vector2(12,5)),Color("#d5b66e"))
+    draw_rect(Rect2(pos+Vector2(28,10),Vector2(6,2)),Color("#f0d48a"))
+    draw_rect(Rect2(pos+Vector2(11,7),Vector2(3,2)),Color("#f0d48a"))
+
+func _draw_roots(pos: Vector2, width: float) -> void:
+    # Exposed roots radiate from a trunk base without blocking the path silhouette.
+    draw_rect(Rect2(pos+Vector2(8,18),Vector2(width-8,5)),Color("#493526"))
+    draw_colored_polygon(PackedVector2Array([
+        pos+Vector2(5,18),pos+Vector2(0,29),pos+Vector2(18,25),
+        pos+Vector2(28,19),pos+Vector2(37,27),pos+Vector2(48,24),
+        pos+Vector2(width,18),pos+Vector2(width-5,14)
+    ]),Color("#765238"))
+    draw_line(pos+Vector2(9,22),pos+Vector2(23,20),Color("#a0784e"),2.0)
+    draw_line(pos+Vector2(43,22),pos+Vector2(57,19),Color("#98704a"),2.0)
+    draw_rect(Rect2(pos+Vector2(16,25),Vector2(9,3)),Color("#5b7544"))
 
 func _draw_pond(pos: Vector2, size: Vector2) -> void:
     # Irregular stepped shoreline, shallow rim and layered water highlights.
