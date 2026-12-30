@@ -400,6 +400,18 @@ func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     draw_rect(Rect2(pos+Vector2(9,22),Vector2(4,48)),Color("#76523a"))
     draw_rect(Rect2(pos+Vector2(111,22),Vector2(4,48)),Color("#76523a"))
 
+    # Roof shingles, timber window frames and warm flower boxes.
+    for row in range(2):
+        for col in range(5):
+            var shingle := pos+Vector2(16+col*18,5+row*9)
+            draw_line(shingle,shingle+Vector2(12,0),roof.lightened(0.16),2.0)
+    for wx in [18.0,78.0]:
+        draw_line(pos+Vector2(wx+10,32),pos+Vector2(wx+10,47),Color("#624632"),2.0)
+        draw_line(pos+Vector2(wx+3,39),pos+Vector2(wx+17,39),Color("#624632"),2.0)
+        draw_rect(Rect2(pos+Vector2(wx-4,28),Vector2(4,23)),Color("#795438"))
+        draw_rect(Rect2(pos+Vector2(wx+20,28),Vector2(4,23)),Color("#795438"))
+    draw_rect(Rect2(pos+Vector2(43,81),Vector2(34,5)),Color("#b99a70"))
+    draw_rect(Rect2(pos+Vector2(20,50),Vector2(17,4)),Color("#5c854e"))
 func _draw_tree(pos: Vector2, dark: bool) -> void:
     # Pixel-art tree with trunk, canopy shadow and several foliage clusters.
     var green := Color("#3e6848") if dark else Color("#477b4b")
