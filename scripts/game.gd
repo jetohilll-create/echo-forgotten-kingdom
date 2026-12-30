@@ -481,13 +481,12 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # Only ground tiles are used as the base layer. Object atlas cells belong to object passes.
+    # A continuous grass base avoids the checkerboard effect from mixing unrelated atlas tiles.
+    # Decorative ground details are placed as separate prepared sprites in the object pass.
     var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
     for y in range(size.y):
         for x in range(size.x):
-            var variant := posmod(x * 7 + y * 11 + x * y, 5)
-            var cell_x: int = [0, 1, 5, 6, 7][variant]
-            _draw_env_cell(Vector2i(cell_x,0), Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
+            _draw_env_cell(Vector2i(0,0), Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
 
 func _draw_village() -> void:
     # A smaller, legible village plan: narrow lanes, compact square and yards.
@@ -613,6 +612,8 @@ func _draw_ruins() -> void:
     _draw_world_sprite(22, Vector2(580,360), Vector2(70,50))
 
 func _draw_path_poly(points: Array, base_color: Color) -> void:
+    # Stamp road sprites only where the tile center is inside the road polygon.
+    # This preserves bends and junctions instead of filling the polygon's whole bounding box.
     var min_x := INF
     var min_y := INF
     var max_x := -INF
@@ -622,13 +623,15 @@ func _draw_path_poly(points: Array, base_color: Color) -> void:
         min_y = minf(min_y, point.y)
         max_x = maxf(max_x, point.x)
         max_y = maxf(max_y, point.y)
-    var y := min_y
+    var y := floori(min_y / float(TILE)) * TILE
     while y < max_y:
-        var x := min_x
+        var x := floori(min_x / float(TILE)) * TILE
         while x < max_x:
-            _draw_env_cell(Vector2i(2,0), Vector2(x,y), Vector2(32,32), base_color)
-            x += 32.0
-        y += 32.0
+            var center := Vector2(x + TILE * 0.5, y + TILE * 0.5)
+            if Geometry2D.is_point_in_polygon(center, points):
+                _draw_env_cell(Vector2i(2,0), Vector2(x,y), Vector2(TILE,TILE), base_color)
+            x += TILE
+        y += TILE
 
 func _draw_stone(pos: Vector2) -> void:
     _draw_env_cell(Vector2i(3,0), pos, Vector2(18,12))
