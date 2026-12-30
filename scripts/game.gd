@@ -586,7 +586,7 @@ func _draw_people() -> void:
                 patrol = Vector2(sin(phase*0.38)*17.0, cos(phase*0.3)*7.0)
             "hermit":
                 patrol = Vector2(sin(phase*0.2)*5.0, cos(phase*0.25)*3.0)
-        var p: Vector2 = npc.pos + patrol
+        var p: Vector2 = _npc_safe_position(npc.pos, patrol, i, list)
         var tint := Color("#5c8275")
         match npc.kind:
             "mayor": tint = Color("#557f76")
@@ -644,6 +644,38 @@ func _draw_people() -> void:
         draw_rect(Rect2(p+Vector2(13,6+bob),Vector2(2,2)),Color("#49362d"))
         draw_rect(Rect2(p+Vector2(21,6+bob),Vector2(2,2)),Color("#49362d"))
         draw_string(ThemeDB.fallback_font,p+Vector2(-7,-10),npc.name,HORIZONTAL_ALIGNMENT_LEFT,80,10,Color("#fff1cc"))
+
+func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, residents: Array) -> Vector2:
+    var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else Vector2(FOREST_SIZE * TILE)
+    var candidate := origin + offset
+    candidate.x = clampf(candidate.x, 24.0, world_px.x - 48.0)
+    candidate.y = clampf(candidate.y, 24.0, world_px.y - 52.0)
+
+    # Keep villagers out of building footprints, garden fences and major trunks.
+    var obstacles: Array[Rect2] = []
+    if zone == "village":
+        obstacles = [
+            Rect2(18, 8, 190, 150), Rect2(465, 10, 185, 150),
+            Rect2(820, 250, 130, 110), Rect2(1030, 520, 130, 110),
+            Rect2(70, 650, 150, 125), Rect2(1030, 70, 150, 125),
+            Rect2(760, 365, 145, 82)
+        ]
+    else:
+        obstacles = [
+            Rect2(0, 0, 100, 100)
+        ]
+    var body := Rect2(candidate + Vector2(8, 8), Vector2(22, 25))
+    for obstacle in obstacles:
+        if body.intersects(obstacle):
+            return origin
+    # Avoid crowding another resident; their home positions act as soft reservations.
+    for j in range(residents.size()):
+        if j == npc_index:
+            continue
+        var other: Dictionary = residents[j]
+        if candidate.distance_to(other.pos) < 31.0:
+            return origin
+    return candidate
 
 func _draw_arden() -> void:
     var p := player_pos
