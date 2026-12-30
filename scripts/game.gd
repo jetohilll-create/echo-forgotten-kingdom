@@ -1234,7 +1234,7 @@ func _draw_battle(view: Vector2) -> void:
         elif guardian_slam:
             guardian_raise = -12.0
         # Ground shadow and two planted stone feet.
-        draw_ellipse(Rect2(guardian_x+12,guardian_y+137,126,17),Color("#17211d",0.58))
+        draw_colored_polygon(PackedVector2Array([Vector2(guardian_x+12,guardian_y+145),Vector2(guardian_x+28,guardian_y+137),Vector2(guardian_x+122,guardian_y+137),Vector2(guardian_x+138,guardian_y+145),Vector2(guardian_x+122,guardian_y+153),Vector2(guardian_x+28,guardian_y+153)]),Color("#17211d",0.58))
         draw_rect(Rect2(guardian_x+39,guardian_y+111,31,29),Color("#4d4a4b"))
         draw_rect(Rect2(guardian_x+84,guardian_y+111,31,29),Color("#4d4a4b"))
         draw_rect(Rect2(guardian_x+35,guardian_y+128,38,13),Color("#81796d"))
