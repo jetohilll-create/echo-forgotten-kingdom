@@ -1,0 +1,590 @@
+extends Node2D
+
+const TILE := 32
+const PLAYER_SPEED := 155.0
+const WORLD_SIZE := Vector2i(40, 30)
+const FOREST_SIZE := Vector2i(60, 45)
+
+var zone := "village"
+var player_pos := Vector2(9 * TILE, 10 * TILE)
+var facing := Vector2.DOWN
+var quest_stage := 0
+var hp := 30
+var max_hp := 30
+var spirit := 10
+var gold := 12
+var potions := 2
+var companion_eira := false
+var in_battle := false
+var enemy_hp := 24
+var enemy_turn := 0
+var message := "Ты прибыл в Лунный Ручей. Поговори с Мэрой у колодца."
+var dialog_open := false
+var dialog_text := ""
+var nearby_npc := ""
+var world_time := 0.0
+var battle_log := "Лесной слизень преграждает путь."
+
+# Android touch controls: left virtual stick + right action buttons.
+var touch_vector := Vector2.ZERO
+var joystick_finger := -1
+var joystick_origin := Vector2.ZERO
+var touch_attack := false
+var touch_interact := false
+var touch_potion := false
+var touch_guard := false
+
+var npcs := [
+    {"name":"Мэра", "kind":"mayor", "pos":Vector2(214,302)},
+    {"name":"Торен", "kind":"merchant", "pos":Vector2(486,382)},
+    {"name":"Эйра", "kind":"eira", "pos":Vector2(366,302)},
+    {"name":"Рудик", "kind":"farmer", "pos":Vector2(335,610)},
+    {"name":"Нелли", "kind":"flower", "pos":Vector2(795,620)},
+    {"name":"Мило", "kind":"child", "pos":Vector2(570,720)},
+    {"name":"Хальд", "kind":"guard", "pos":Vector2(1135,360)}
+]
+var forest_npcs := [
+    {"name":"Орин", "kind":"guide", "pos":Vector2(1090,1010)},
+    {"name":"Тарен", "kind":"scout", "pos":Vector2(1370,790)},
+    {"name":"Сава", "kind":"hermit", "pos":Vector2(730,930)}
+]
+
+func _ready() -> void:
+    get_window().title = "Эхо Забытого Королевства — Godot"
+    queue_redraw()
+
+func _process(delta: float) -> void:
+    world_time += delta
+    if not in_battle and not dialog_open:
+        _move_player(delta)
+    queue_redraw()
+
+func _move_player(delta: float) -> void:
+    var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    if direction == Vector2.ZERO:
+        direction = Vector2(
+            float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+            float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
+        ).normalized()
+    if touch_vector.length() > 0.12:
+        direction = touch_vector
+    if direction != Vector2.ZERO:
+        facing = direction
+        var candidate := player_pos + direction * PLAYER_SPEED * delta
+        if not _blocked(candidate):
+            player_pos = candidate
+        if zone == "forest" and quest_stage == 1 and player_pos.distance_to(Vector2(20*TILE, 6*TILE)) < 28:
+            _start_battle()
+
+func _blocked(pos: Vector2) -> bool:
+    var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else Vector2(FOREST_SIZE * TILE)
+    if pos.x < 8 or pos.y < 8 or pos.x > world_px.x - 24 or pos.y > world_px.y - 32:
+        return true
+    # Solid house footprints and large trunks.
+    if zone == "village":
+        var solids := [
+            Rect2(18, 8, 190, 150), Rect2(465, 10, 185, 150),
+            Rect2(820, 250, 130, 110), Rect2(1030, 520, 130, 110)
+        ]
+        for rect in solids:
+            if rect.has_point(pos + Vector2(16, 25)):
+                return true
+    return false
+
+func _input(event: InputEvent) -> void:
+    var view := get_viewport_rect().size
+    var joy_center := Vector2(112, view.y - 132)
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            if event.position.distance_to(joy_center) <= 112 and joystick_finger == -1:
+                joystick_finger = event.index
+                joystick_origin = joy_center
+                _update_joystick(event.position)
+                get_viewport().set_input_as_handled()
+            else:
+                _handle_touch_button(event.position)
+                get_viewport().set_input_as_handled()
+        elif event.index == joystick_finger:
+            joystick_finger = -1
+            touch_vector = Vector2.ZERO
+            get_viewport().set_input_as_handled()
+    elif event is InputEventScreenDrag and event.index == joystick_finger:
+        _update_joystick(event.position)
+        get_viewport().set_input_as_handled()
+
+func _update_joystick(position: Vector2) -> void:
+    var delta := position - joystick_origin
+    touch_vector = delta.limit_length(58.0) / 58.0
+
+func _handle_touch_button(position: Vector2) -> void:
+    var view := get_viewport_rect().size
+    var base := Vector2(view.x - 118, view.y - 130)
+    if position.distance_to(base) < 54:
+        if in_battle:
+            _battle_action("hit")
+        else:
+            _interact()
+    elif position.distance_to(base + Vector2(-105, 50)) < 43:
+        _battle_action("potion")
+    elif position.distance_to(base + Vector2(-10, -105)) < 43:
+        _battle_action("guard")
+    elif position.distance_to(base + Vector2(-112, -45)) < 43:
+        if in_battle:
+            _battle_action("hit")
+        else:
+            _interact()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
+            if in_battle:
+                _battle_action("hit")
+            elif dialog_open:
+                dialog_open = false
+            else:
+                _interact()
+        elif event.keycode == KEY_1 and in_battle:
+            _battle_action("potion")
+        elif event.keycode == KEY_2 and in_battle:
+            _battle_action("guard")
+        elif event.keycode == KEY_ESCAPE:
+            if dialog_open: dialog_open = false
+            elif in_battle: in_battle = false
+
+func _interact() -> void:
+    var candidates := npcs if zone == "village" else forest_npcs
+    var nearest: Dictionary = {}
+    var best := 76.0
+    for npc in candidates:
+        var d: float = player_pos.distance_to(npc.pos)
+        if d < best:
+            best = d
+            nearest = npc
+    if not nearest.is_empty():
+        _talk(nearest)
+    elif zone == "village" and player_pos.x > 1160:
+        zone = "forest"
+        player_pos = Vector2(3*TILE, 14*TILE)
+        message = "Ты вошёл в Шепчущий лес."
+    elif zone == "forest" and player_pos.x < 80:
+        zone = "village"
+        player_pos = Vector2(37*TILE, 14*TILE)
+        message = "Ты вернулся в Лунный Ручей."
+
+func _talk(npc: Dictionary) -> void:
+    var name: String = npc.name
+    if name == "Мэра":
+        if quest_stage == 0:
+            quest_stage = 1
+            dialog_text = "Арден, хорошо, что ты пришёл. На восточной тропе появился странный слизень. Найди его в Шепчущем лесу и возвращайся."
+        else:
+            dialog_text = "Слизень прячется на поляне к востоку от входа в лес. Ищи его среди деревьев."
+    elif name == "Эйра":
+        dialog_text = "Руины на севере хранят старую тайну. Я пока останусь здесь."
+        if quest_stage >= 2:
+            companion_eira = true
+            dialog_text = "Я пойду с тобой, Арден. Вместе мы найдём ответы."
+    elif name == "Торен":
+        dialog_text = "Дорога в лес стала опасной. Береги себя."
+    else:
+        dialog_text = "%s: В Лунном Ручье всегда найдётся работа и добрая история." % name
+    dialog_open = true
+
+func _start_battle() -> void:
+    in_battle = true
+    enemy_hp = 24
+    enemy_turn = 0
+    battle_log = "Лесной слизень выпрыгивает из травы!"
+
+func _battle_action(action: String) -> void:
+    if not in_battle: return
+    if action == "potion" and potions > 0:
+        potions -= 1
+        hp = mini(max_hp, hp + 12)
+        battle_log = "Арден использует зелье и восстанавливает здоровье."
+    elif action == "guard":
+        battle_log = "Арден принимает защитную стойку."
+    else:
+        var damage := randi_range(5, 8)
+        enemy_hp = maxi(0, enemy_hp - damage)
+        battle_log = "Арден атакует кулаком: %d урона." % damage
+    if enemy_hp <= 0:
+        in_battle = false
+        quest_stage = 2
+        gold += 8
+        message = "Слизень побеждён! Вернись к Мэре."
+        return
+    enemy_turn += 1
+    var incoming := randi_range(3, 5)
+    hp = maxi(0, hp - incoming)
+    battle_log += "\nСлизень атакует: %d урона." % incoming
+    if hp <= 0:
+        hp = max_hp
+        in_battle = false
+        player_pos = Vector2(9*TILE, 10*TILE)
+        message = "Арден пришёл в себя в деревне."
+
+func _draw() -> void:
+    var view := get_viewport_rect().size
+    var world := Vector2(WORLD_SIZE*TILE) if zone == "village" else Vector2(FOREST_SIZE*TILE)
+    var camera := Vector2(
+        clamp(player_pos.x - view.x/2, 0.0, maxf(0.0, world.x-view.x)),
+        clamp(player_pos.y - view.y/2, 0.0, maxf(0.0, world.y-view.y))
+    )
+    draw_set_transform(-camera)
+    _draw_ground()
+    if zone == "village": _draw_village()
+    else: _draw_forest()
+    _draw_people()
+    _draw_arden()
+    draw_set_transform(Vector2.ZERO)
+    _draw_hud(view)
+    if dialog_open: _draw_dialog(view)
+    if in_battle: _draw_battle(view)
+    if DisplayServer.is_touchscreen_available():
+        _draw_touch_controls(view)
+
+func _draw_ground() -> void:
+    var size := WORLD_SIZE if zone == "village" else FOREST_SIZE
+    for y in range(size.y):
+        for x in range(size.x):
+            var p := Vector2(x*TILE, y*TILE)
+            var c := Color("#71945a") if zone == "village" else Color("#426b48")
+            if (x*7+y*11)%9 == 0: c = c.darkened(0.07)
+            draw_rect(Rect2(p, Vector2(TILE,TILE)), c)
+            if (x*13+y*5)%17 == 0:
+                draw_rect(Rect2(p+Vector2(8,9),Vector2(3,3)),Color("#a6b86a"))
+
+func _draw_village() -> void:
+    # Main village plan: connected lanes, a central square and small residential yards.
+    # The paths are deliberately narrower than the old empty cross-shaped roads.
+    _draw_path_poly([
+        Vector2(380,0), Vector2(500,0), Vector2(500,310), Vector2(550,360),
+        Vector2(550,500), Vector2(510,560), Vector2(500,960), Vector2(380,960),
+        Vector2(390,560), Vector2(335,520), Vector2(335,380), Vector2(380,330)
+    ], Color("#b99a70"))
+    _draw_path_poly([
+        Vector2(0,420), Vector2(1280,420), Vector2(1280,520), Vector2(0,520)
+    ], Color("#b99a70"))
+    _draw_path_poly([
+        Vector2(540,370), Vector2(930,370), Vector2(960,400), Vector2(960,570),
+        Vector2(920,600), Vector2(540,560)
+    ], Color("#c5a77c"))
+    # Path wear, stepping stones and grass margins.
+    for i in range(22):
+        var x := 30.0 + float((i * 83) % 1190)
+        var y := 432.0 + float((i * 29) % 72)
+        draw_rect(Rect2(x,y,7,3),Color("#8f7658",0.55))
+    for p in [Vector2(350,335),Vector2(520,330),Vector2(520,555),Vector2(345,555),
+        Vector2(930,430),Vector2(930,520),Vector2(250,420),Vector2(670,420)]:
+        _draw_stone(p)
+
+    # Distinct homes with porches, chimneys, window light and small gardens.
+    _draw_house(Vector2(28,38), Color("#8d493d"), Color("#d6b77d"))
+    _draw_house(Vector2(465,22), Color("#4d6574"), Color("#c7b17e"))
+    _draw_house(Vector2(845,255), Color("#78523c"), Color("#d2b87e"))
+    _draw_house(Vector2(1045,610), Color("#6d5948"), Color("#c8b27f"))
+    _draw_house(Vector2(70,650), Color("#55734f"), Color("#c9b57f"))
+    _draw_house(Vector2(1030,70), Color("#8a6045"), Color("#d8c28e"))
+
+    # Central well, market and notice board create a readable village square.
+    _draw_well(Vector2(278,190))
+    _draw_stall(Vector2(440,290))
+    _draw_notice_board(Vector2(585,575))
+    _draw_bench(Vector2(700,545))
+    _draw_bench(Vector2(820,545))
+    _draw_lamp(Vector2(560,350))
+    _draw_lamp(Vector2(925,540))
+    _draw_lamp(Vector2(355,560))
+    _draw_lamp(Vector2(505,650))
+
+    # Layered trees around the outskirts; keep the central routes and buildings visible.
+    for p in [Vector2(188,4),Vector2(760,80),Vector2(1160,120),Vector2(650,690),
+        Vector2(1180,800),Vector2(40,850),Vector2(900,820),Vector2(270,700)]:
+        _draw_tree(p, false)
+    # Flower beds and bushes around paths and fences.
+    for p in [Vector2(252,366),Vector2(402,365),Vector2(700,540),Vector2(1080,760),
+        Vector2(610,210),Vector2(735,300),Vector2(970,315),Vector2(1120,520),
+        Vector2(180,580),Vector2(930,700)]:
+        _draw_flowers(p)
+    for p in [Vector2(620,130),Vector2(680,160),Vector2(990,180),Vector2(1130,350),
+        Vector2(140,560),Vector2(750,760),Vector2(900,740)]:
+        _draw_bush(p)
+
+    # Fenced vegetable gardens and a small orchard.
+    _draw_fence_rect(Rect2(760,365,145,82))
+    for row in range(3):
+        for col in range(6):
+            var bed := Vector2(775+col*20,380+row*18)
+            draw_rect(Rect2(bed,Vector2(14,9)),Color("#765337"))
+            draw_rect(Rect2(bed+Vector2(3,-3),Vector2(8,5)),
+                [Color("#7da45c"),Color("#91ad58"),Color("#b7a24f")][(row+col)%3])
+    for p in [Vector2(1120,670),Vector2(1170,670),Vector2(1120,730),Vector2(1170,730)]:
+        _draw_tree(p,false)
+    # Domestic details: woodpile, laundry, flower pots and a cart.
+    _draw_woodpile(Vector2(920,320))
+    _draw_laundry(Vector2(650,665))
+    _draw_cart(Vector2(610,465))
+    _draw_pot(Vector2(820,330),Color("#d77b79"))
+    _draw_pot(Vector2(960,590),Color("#e7c56e"))
+    _draw_fence_rect(Rect2(55,610,175,95))
+    _draw_fence_rect(Rect2(1010,570,190,115))
+    # A shallow pond in the far corner, safely away from the village paths.
+    _draw_pond(Vector2(65,180),Vector2(125,75))
+
+func _draw_forest() -> void:
+    # Forest paths branch between clearings rather than forming a single cross.
+    _draw_path_poly([
+        Vector2(0,420),Vector2(1920,420),Vector2(1920,500),Vector2(0,500)
+    ],Color("#987a55"))
+    _draw_path_poly([
+        Vector2(255,450),Vector2(345,450),Vector2(345,1040),Vector2(255,1040)
+    ],Color("#987a55"))
+    _draw_path_poly([
+        Vector2(280,930),Vector2(1390,930),Vector2(1390,1015),Vector2(280,1015)
+    ],Color("#987a55"))
+    _draw_path_poly([
+        Vector2(1000,460),Vector2(1090,460),Vector2(1090,800),Vector2(1000,800)
+    ],Color("#987a55"))
+    for p in [Vector2(90,115),Vector2(330,145),Vector2(1390,170),Vector2(1600,370),
+        Vector2(90,900),Vector2(1510,1040),Vector2(700,90),Vector2(1000,120),
+        Vector2(1740,760),Vector2(600,1100),Vector2(1280,1180),Vector2(30,520)]:
+        _draw_tree(p,true)
+    for p in [Vector2(345,620),Vector2(470,760),Vector2(1120,520),Vector2(1320,900),
+        Vector2(560,1180),Vector2(850,700),Vector2(1500,650),Vector2(1800,1080)]:
+        _draw_flowers(p)
+    for p in [Vector2(410,560),Vector2(530,840),Vector2(1160,600),Vector2(1430,820),
+        Vector2(920,1120),Vector2(1680,550)]:
+        _draw_bush(p)
+    _draw_house(Vector2(1500,930),Color("#604b36"),Color("#b38b58"))
+    _draw_notice_board(Vector2(1610,930))
+    _draw_woodpile(Vector2(1580,1000))
+    _draw_pond(Vector2(1250,250),Vector2(175,105))
+    _draw_fallen_log(Vector2(430,1080),110)
+    _draw_fallen_log(Vector2(1180,760),95)
+
+func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
+    # Shadow, timber frame and wall.
+    draw_rect(Rect2(pos+Vector2(5,76),Vector2(116,12)),Color(0.08,0.10,0.08,0.22))
+    draw_rect(Rect2(pos+Vector2(8,18),Vector2(104,62)),Color("#4a352b"))
+    draw_rect(Rect2(pos+Vector2(13,20),Vector2(94,55)),wall)
+    draw_rect(Rect2(pos+Vector2(13,20),Vector2(94,5)),wall.lightened(0.10))
+    # Roof layers and visible eaves.
+    draw_rect(Rect2(pos+Vector2(2,13),Vector2(116,12)),Color("#382820"))
+    draw_rect(Rect2(pos+Vector2(9,2),Vector2(102,18)),roof)
+    draw_rect(Rect2(pos+Vector2(16,-5),Vector2(88,10)),roof.lightened(0.08))
+    draw_rect(Rect2(pos+Vector2(18,28),Vector2(18,20)),Color("#5a3b2a"))
+    draw_rect(Rect2(pos+Vector2(21,31),Vector2(12,14)),Color("#9ed0c8"))
+    draw_rect(Rect2(pos+Vector2(78,28),Vector2(18,20)),Color("#5a3b2a"))
+    draw_rect(Rect2(pos+Vector2(81,31),Vector2(12,14)),Color("#9ed0c8"))
+    draw_rect(Rect2(pos+Vector2(48,43),Vector2(22,37)),Color("#513326"))
+    draw_rect(Rect2(pos+Vector2(56,57),Vector2(4,4)),Color("#e2b65f"))
+    draw_rect(Rect2(pos+Vector2(44,78),Vector2(30,5)),Color("#b79a70"))
+    draw_rect(Rect2(pos+Vector2(92,-18),Vector2(12,20)),Color("#71513a"))
+    draw_rect(Rect2(pos+Vector2(89,-22),Vector2(18,5)),Color("#d5c6a0"))
+    draw_rect(Rect2(pos+Vector2(9,22),Vector2(4,48)),Color("#76523a"))
+    draw_rect(Rect2(pos+Vector2(111,22),Vector2(4,48)),Color("#76523a"))
+
+func _draw_tree(pos: Vector2, dark: bool) -> void:
+    # Pixel-art tree with trunk, canopy shadow and several foliage clusters.
+    var green := Color("#3e6848") if dark else Color("#477b4b")
+    draw_rect(Rect2(pos+Vector2(43,65),Vector2(34,66)),Color("#67472f"))
+    draw_rect(Rect2(pos+Vector2(34,92),Vector2(52,12)),Color("#795437"))
+    draw_rect(Rect2(pos+Vector2(2,34),Vector2(120,72)),Color(0.08,0.12,0.08,0.20))
+    draw_rect(Rect2(pos+Vector2(8,12),Vector2(116,78)),green)
+    draw_rect(Rect2(pos+Vector2(26,0),Vector2(82,65)),green.lightened(0.12))
+    draw_rect(Rect2(pos+Vector2(42,14),Vector2(44,32)),green.lightened(0.2))
+    draw_rect(Rect2(pos+Vector2(10,48),Vector2(22,20)),green.lightened(0.08))
+    draw_rect(Rect2(pos+Vector2(94,42),Vector2(22,22)),green.darkened(0.12))
+    draw_rect(Rect2(pos+Vector2(55,7),Vector2(13,7)),green.lightened(0.28))
+
+func _draw_path_poly(points: Array, color: Color) -> void:
+    draw_colored_polygon(PackedVector2Array(points),color)
+    for i in range(points.size()):
+        var a := points[i]
+        var b := points[(i+1)%points.size()]
+        draw_line(a,b,color.darkened(0.12),3.0)
+
+func _draw_stone(pos: Vector2) -> void:
+    draw_rect(Rect2(pos,Vector2(22,12)),Color("#9a907d"))
+    draw_rect(Rect2(pos+Vector2(3,2),Vector2(15,6)),Color("#b8aa91"))
+
+func _draw_lamp(pos: Vector2) -> void:
+    draw_rect(Rect2(pos+Vector2(10,12),Vector2(5,38)),Color("#59402d"))
+    draw_rect(Rect2(pos+Vector2(4,5),Vector2(17,14)),Color("#6b4b31"))
+    draw_rect(Rect2(pos+Vector2(8,8),Vector2(9,8)),Color("#f0ca73"))
+    draw_rect(Rect2(pos+Vector2(6,3),Vector2(13,3)),Color("#493526"))
+
+func _draw_bush(pos: Vector2) -> void:
+    draw_rect(Rect2(pos+Vector2(4,10),Vector2(34,20)),Color("#355f42"))
+    draw_rect(Rect2(pos,Vector2(25,20)),Color("#4f824e"))
+    draw_rect(Rect2(pos+Vector2(19,3),Vector2(24,22)),Color("#639252"))
+    for i in range(3):
+        draw_rect(Rect2(pos+Vector2(7+i*10,8+(i%2)*5),Vector2(4,4)),Color("#b65d5c"))
+
+func _draw_fence_rect(area: Rect2) -> void:
+    var step := 18.0
+    var x := area.position.x
+    while x <= area.end.x:
+        draw_rect(Rect2(x,area.position.y,5,area.size.y),Color("#765237"))
+        draw_rect(Rect2(x-2,area.position.y-2,9,5),Color("#a77a4b"))
+        x += step
+    draw_rect(Rect2(area.position.x,area.position.y+18,area.size.x,5),Color("#9a7046"))
+    draw_rect(Rect2(area.position.x,area.end.y-18,area.size.x,5),Color("#9a7046"))
+
+func _draw_woodpile(pos: Vector2) -> void:
+    for i in range(5):
+        draw_rect(Rect2(pos+Vector2(i*11,0),Vector2(9,25)),Color("#805438"))
+        draw_rect(Rect2(pos+Vector2(i*11,0),Vector2(9,3)),Color("#b18454"))
+    draw_rect(Rect2(pos+Vector2(4,27),Vector2(52,4)),Color("#5a3e2d"))
+
+func _draw_laundry(pos: Vector2) -> void:
+    draw_rect(Rect2(pos,Vector2(4,42)),Color("#674a32"))
+    draw_rect(Rect2(pos+Vector2(125,0),Vector2(4,42)),Color("#674a32"))
+    draw_line(pos+Vector2(2,5),pos+Vector2(127,5),Color("#e1d5bb"),2.0)
+    draw_rect(Rect2(pos+Vector2(20,7),Vector2(19,25)),Color("#b96670"))
+    draw_rect(Rect2(pos+Vector2(54,7),Vector2(18,25)),Color("#668ba2"))
+    draw_rect(Rect2(pos+Vector2(88,7),Vector2(20,25)),Color("#d2b86e"))
+
+func _draw_cart(pos: Vector2) -> void:
+    draw_rect(Rect2(pos+Vector2(4,5),Vector2(52,26)),Color("#805638"))
+    draw_rect(Rect2(pos+Vector2(9,0),Vector2(42,7)),Color("#a97a4a"))
+    draw_circle(pos+Vector2(15,35),7,Color("#4b382b"))
+    draw_circle(pos+Vector2(47,35),7,Color("#4b382b"))
+    draw_line(pos+Vector2(55,15),pos+Vector2(76,31),Color("#6d4a30"),4.0)
+
+func _draw_pot(pos: Vector2, flower: Color) -> void:
+    draw_rect(Rect2(pos,Vector2(16,12)),Color("#9a6547"))
+    draw_rect(Rect2(pos+Vector2(2,-7),Vector2(12,8)),flower)
+    draw_rect(Rect2(pos+Vector2(7,-12),Vector2(3,8)),Color("#57884b"))
+
+func _draw_pond(pos: Vector2, size: Vector2) -> void:
+    _draw_ellipse(pos+Vector2(5,7),size,Color("#607e55"))
+    _draw_ellipse(pos,size,Color("#477f91"))
+    _draw_ellipse(pos+Vector2(18,12),size*Vector2(0.55,0.42),Color("#5d9caf"))
+    draw_line(pos+Vector2(18,22),pos+Vector2(65,18),Color("#a4d0c8"),3.0)
+    draw_line(pos+Vector2(50,43),pos+Vector2(88,40),Color("#a4d0c8"),2.0)
+
+func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
+    draw_colored_polygon(PackedVector2Array([
+        center+Vector2(-size.x*0.5,0),center+Vector2(-size.x*0.35,-size.y*0.35),
+        center+Vector2(0,-size.y*0.5),center+Vector2(size.x*0.35,-size.y*0.35),
+        center+Vector2(size.x*0.5,0),center+Vector2(size.x*0.35,size.y*0.35),
+        center+Vector2(0,size.y*0.5),center+Vector2(-size.x*0.35,size.y*0.35)
+    ]),color)
+
+func _draw_fallen_log(pos: Vector2, width: float) -> void:
+    draw_rect(Rect2(pos,Vector2(width,13)),Color("#68472f"))
+    draw_rect(Rect2(pos+Vector2(5,-3),Vector2(width-10,5)),Color("#98704a"))
+    draw_rect(Rect2(pos+Vector2(2,3),Vector2(9,7)),Color("#b18a5c"))
+    draw_rect(Rect2(pos+Vector2(width-11,3),Vector2(9,7)),Color("#b18a5c"))
+
+func _draw_notice_board(pos: Vector2) -> void:
+    draw_rect(Rect2(pos+Vector2(0,7),Vector2(5,58)),Color("#60432e"))
+    draw_rect(Rect2(pos+Vector2(48,7),Vector2(5,58)),Color("#60432e"))
+    draw_rect(Rect2(pos,Vector2(54,36)),Color("#65432e"))
+    draw_rect(Rect2(pos+Vector2(5,5),Vector2(44,25)),Color("#d8c18a"))
+    draw_rect(Rect2(pos+Vector2(10,10),Vector2(34,3)),Color("#79513a"))
+    draw_rect(Rect2(pos+Vector2(10,17),Vector2(27,3)),Color("#79513a"))
+
+func _draw_bench(pos: Vector2) -> void:
+    draw_rect(Rect2(pos+Vector2(5,5),Vector2(58,9)),Color("#9a7046"))
+    draw_rect(Rect2(pos+Vector2(5,16),Vector2(58,7)),Color("#765237"))
+    draw_rect(Rect2(pos+Vector2(11,23),Vector2(5,18)),Color("#59402d"))
+    draw_rect(Rect2(pos+Vector2(51,23),Vector2(5,18)),Color("#59402d"))
+
+func _draw_well(pos: Vector2) -> void:
+    draw_rect(Rect2(pos,Vector2(58,42)),Color("#817d70"))
+    draw_rect(Rect2(pos+Vector2(7,8),Vector2(44,26)),Color("#477e91"))
+    draw_rect(Rect2(pos+Vector2(5,-8),Vector2(48,8)),Color("#63472f"))
+
+func _draw_stall(pos: Vector2) -> void:
+    draw_rect(Rect2(pos,Vector2(72,48)),Color("#805438"))
+    draw_rect(Rect2(pos+Vector2(-5,-8),Vector2(82,14)),Color("#a94e43"))
+    draw_rect(Rect2(pos+Vector2(8,15),Vector2(56,8)),Color("#d5bd79"))
+
+func _draw_flowers(pos: Vector2) -> void:
+    for i in range(5):
+        var p := pos + Vector2((i%3)*8,(i/3)*9)
+        draw_rect(Rect2(p,Vector2(5,5)),[Color("#e7c56e"),Color("#d77b79"),Color("#a9c5d0")][i%3])
+
+func _draw_people() -> void:
+    var list := npcs if zone == "village" else forest_npcs
+    for npc in list:
+        var p: Vector2 = npc.pos
+        draw_rect(Rect2(p+Vector2(7,25),Vector2(18,5)),Color("#26352b"))
+        var tint := Color("#5c8275")
+        match npc.kind:
+            "mayor": tint = Color("#557f76")
+            "merchant": tint = Color("#8a6240")
+            "eira": tint = Color("#8a789c")
+            "farmer": tint = Color("#a57c4d")
+            "flower": tint = Color("#d18a9a")
+            "child": tint = Color("#7193b0")
+            "guard": tint = Color("#657b88")
+            "guide": tint = Color("#7e8754")
+            "scout": tint = Color("#617b58")
+            "hermit": tint = Color("#92704e")
+        draw_rect(Rect2(p+Vector2(7,10),Vector2(18,18)),tint)
+        draw_rect(Rect2(p+Vector2(9,0),Vector2(14,14)),Color("#e7bd98"))
+        draw_rect(Rect2(p+Vector2(8,0),Vector2(16,5)),Color("#543d31"))
+        draw_string(ThemeDB.fallback_font, p+Vector2(-7,-7), npc.name, HORIZONTAL_ALIGNMENT_LEFT, 72, 10, Color("#fff1cc"))
+
+func _draw_arden() -> void:
+    var p := player_pos
+    draw_rect(Rect2(p+Vector2(7,33),Vector2(20,5)),Color("#26352b"))
+    draw_rect(Rect2(p+Vector2(5,15),Vector2(24,22)),Color("#35465a"))
+    draw_rect(Rect2(p+Vector2(10,3),Vector2(14,16)),Color("#d7ad8c"))
+    draw_rect(Rect2(p+Vector2(8,1),Vector2(18,7)),Color("#4a352c"))
+    draw_rect(Rect2(p+Vector2(2,19),Vector2(7,18)),Color("#52627a"))
+    draw_rect(Rect2(p+Vector2(25,19),Vector2(7,18)),Color("#52627a"))
+
+func _draw_hud(view: Vector2) -> void:
+    draw_rect(Rect2(12,12,300,76),Color("#17231e",0.88))
+    draw_string(ThemeDB.fallback_font,Vector2(26,34),"АРДЕН  ·  Уровень 1",HORIZONTAL_ALIGNMENT_LEFT,280,16,Color("#f4e5bf"))
+    draw_string(ThemeDB.fallback_font,Vector2(26,56),"Здоровье %d/%d   Дух %d/%d" % [hp,max_hp,spirit,10],HORIZONTAL_ALIGNMENT_LEFT,280,13,Color("#e8d8b2"))
+    draw_string(ThemeDB.fallback_font,Vector2(26,77),"Золото %d   Зелья %d" % [gold,potions],HORIZONTAL_ALIGNMENT_LEFT,280,12,Color("#e8d8b2"))
+    draw_rect(Rect2(12,view.y-48,view.x-24,36),Color("#17231e",0.78))
+    draw_string(ThemeDB.fallback_font,Vector2(24,view.y-25),message,HORIZONTAL_ALIGNMENT_LEFT,view.x-48,14,Color("#f4e5bf"))
+    draw_string(ThemeDB.fallback_font,Vector2(view.x-270,30),zone.to_upper(),HORIZONTAL_ALIGNMENT_RIGHT,250,14,Color("#f4e5bf"))
+
+func _draw_touch_controls(view: Vector2) -> void:
+    var joy := Vector2(112, view.y - 132)
+    draw_circle(joy, 76, Color(0.06, 0.09, 0.08, 0.34))
+    draw_arc(joy, 76, 0.0, TAU, 48, Color(0.85, 0.88, 0.78, 0.48), 3.0)
+    var knob := joy + touch_vector * 48.0
+    draw_circle(knob, 29, Color(0.78, 0.82, 0.72, 0.50))
+    draw_arc(knob, 29, 0.0, TAU, 32, Color(1, 1, 1, 0.42), 2.0)
+
+    var base := Vector2(view.x - 118, view.y - 130)
+    _draw_touch_button(base, "E", Color("#d4a84e"), 48)
+    _draw_touch_button(base + Vector2(-105, 50), "З", Color("#5b91a6"), 37)
+    _draw_touch_button(base + Vector2(-10, -105), "Щ", Color("#718c70"), 37)
+    _draw_touch_button(base + Vector2(-112, -45), "↗", Color("#a66a59"), 34)
+
+func _draw_touch_button(center: Vector2, label: String, tint: Color, radius: float) -> void:
+    draw_circle(center, radius, Color(0.05, 0.07, 0.06, 0.48))
+    draw_circle(center, radius - 5, Color(tint.r, tint.g, tint.b, 0.72))
+    draw_arc(center, radius - 5, 0.0, TAU, 32, Color(1, 1, 1, 0.55), 2.0)
+    draw_string(ThemeDB.fallback_font, center + Vector2(-radius + 8, 7), label,
+        HORIZONTAL_ALIGNMENT_CENTER, radius * 2 - 16, 18, Color("#fff3d4"))
+
+func _draw_dialog(view: Vector2) -> void:
+    draw_rect(Rect2(80,view.y-190,view.x-160,140),Color("#17231e",0.96))
+    draw_string(ThemeDB.fallback_font,Vector2(104,view.y-150),dialog_text,HORIZONTAL_ALIGNMENT_LEFT,view.x-210,17,Color("#f4e5bf"))
+    draw_string(ThemeDB.fallback_font,Vector2(view.x-220,view.y-68),"E / Enter — продолжить",HORIZONTAL_ALIGNMENT_RIGHT,180,12,Color("#d5bd79"))
+
+func _draw_battle(view: Vector2) -> void:
+    draw_rect(Rect2(0,0,view.x,view.y),Color("#111b1c",0.96))
+    draw_rect(Rect2(0,view.y*0.48,view.x,view.y*0.52),Color("#304b3b"))
+    # Back-view Arden and a bright yellow slime.
+    draw_rect(Rect2(view.x*0.34,view.y*0.57,110,22),Color("#202c2a"))
+    draw_rect(Rect2(view.x*0.36,view.y*0.50,76,105),Color("#34485d"))
+    draw_rect(Rect2(view.x*0.39,view.y*0.42,40,50),Color("#d7ad8c"))
+    draw_rect(Rect2(view.x*0.67,view.y*0.53,100,60),Color("#d8cf42"))
+    draw_rect(Rect2(view.x*0.70,view.y*0.49,10,10),Color("#17231e"))
+    draw_rect(Rect2(view.x*0.75,view.y*0.49,10,10),Color("#17231e"))
+    draw_rect(Rect2(24,view.y-160,view.x-48,130),Color("#17231e",0.94))
+    draw_string(ThemeDB.fallback_font,Vector2(44,view.y-130),"АРДЕН  HP %d/%d       ЛЕСНОЙ СЛИЗЕНЬ  HP %d/24" % [hp,max_hp,enemy_hp],HORIZONTAL_ALIGNMENT_LEFT,view.x-88,16,Color("#f4e5bf"))
+    draw_string(ThemeDB.fallback_font,Vector2(44,view.y-100),battle_log,HORIZONTAL_ALIGNMENT_LEFT,view.x-88,13,Color("#e8d8b2"))
+    draw_string(ThemeDB.fallback_font,Vector2(44,view.y-55),"E — Удар кулаком     1 — Зелье     2 — Защита",HORIZONTAL_ALIGNMENT_LEFT,view.x-88,14,Color("#f4e5bf"))
