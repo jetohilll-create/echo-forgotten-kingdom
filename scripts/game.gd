@@ -468,11 +468,29 @@ func _draw_tree(pos: Vector2, dark: bool) -> void:
     draw_rect(Rect2(pos+Vector2(105,50),Vector2(8,13)),shade)
 
 func _draw_path_poly(points: Array, color: Color) -> void:
+    # Soft grassy shoulders sit beneath the packed earth, breaking the hard polygon edge.
+    var shoulder := PackedVector2Array()
+    for point in points:
+        var p: Vector2 = point
+        shoulder.append(p + Vector2(-5,-4))
+    for j in range(points.size()-1,-1,-1):
+        var p: Vector2 = points[j]
+        shoulder.append(p + Vector2(5,4))
+    draw_colored_polygon(shoulder,Color("#617f50",0.48))
     draw_colored_polygon(PackedVector2Array(points),color)
     for i in range(points.size()):
         var a: Vector2 = points[i]
         var b: Vector2 = points[(i + 1) % points.size()]
         draw_line(a,b,color.darkened(0.12),3.0)
+        # Repeated worn marks follow each edge and read as compact pixel clusters.
+        var segment := b-a
+        if segment.length() > 20.0:
+            var normal := Vector2(-segment.y,segment.x).normalized()
+            for k in range(1, int(segment.length()/44.0)):
+                var t := float(k)*44.0/segment.length()
+                var mark := a.lerp(b,t) + normal * (5.0 if (i+k)%2 == 0 else -5.0)
+                draw_rect(Rect2(mark,Vector2(7+(k%3)*2,2)),Color("#806b50",0.52))
+                draw_rect(Rect2(mark+Vector2(3,3),Vector2(3,2)),Color("#d2b58a",0.58))
 
 func _draw_stone(pos: Vector2) -> void:
     # Small irregular pixel stones with a dark contact shadow and chipped highlights.
@@ -551,6 +569,15 @@ func _draw_pond(pos: Vector2, size: Vector2) -> void:
     draw_rect(Rect2(pos+Vector2(size.x*0.18,size.y*0.28),Vector2(27,4)),Color("#b2d8ca"))
     draw_rect(Rect2(pos+Vector2(size.x*0.52,size.y*0.43),Vector2(18,3)),Color("#a8d0c4"))
     draw_rect(Rect2(pos+Vector2(size.x*0.34,size.y*0.68),Vector2(12,3)),Color("#3f788b"))
+    # Pebbles and damp earth break up the shoreline into natural stepped clusters.
+    for i in range(10):
+        var angle := float(i) * TAU / 10.0
+        var rim := pos + Vector2(cos(angle)*size.x*0.48,sin(angle)*size.y*0.46)
+        if i % 2 == 0:
+            draw_rect(Rect2(rim,Vector2(7,4)),Color("#777d66"))
+            draw_rect(Rect2(rim+Vector2(1,-2),Vector2(4,2)),Color("#b0a487"))
+        else:
+            draw_rect(Rect2(rim,Vector2(5,3)),Color("#6f8058"))
     # Reeds at the edge, never across the water centre.
     for reed in [Vector2(-4,size.y*0.35),Vector2(size.x-8,size.y*0.56),Vector2(size.x*0.22,size.y-5)]:
         draw_line(pos+reed,pos+reed+Vector2(-2,-13),Color("#66884d"),3.0)
