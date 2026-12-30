@@ -4,14 +4,14 @@
 <rect x="10" y="52" width="11" height="9" fill="#382f2b"/><rect x="27" y="52" width="11" height="9" fill="#382f2b"/>
 <rect x="12" y="45" width="9" height="10" fill="#65503d"/><rect x="27" y="45" width="9" height="10" fill="#65503d"/>
 <!-- cloak silhouette -->
-<rect x="8" y="23" width="32" height="29" fill="#1e2d3d"/>
-<rect x="5" y="27" width="8" height="22" fill="#263b50"/><rect x="35" y="27" width="8" height="22" fill="#263b50"/>
-<rect x="11" y="25" width="26" height="24" fill="#405872"/>
-<rect x="14" y="28" width="20" height="18" fill="#526b86"/>
-<rect x="21" y="26" width="6" height="22" fill="#2c4055"/>
+<rect x="8" y="23" width="32" height="29" fill="#263323"/>
+<rect x="5" y="27" width="8" height="22" fill="#34472c"/><rect x="35" y="27" width="8" height="22" fill="#34472c"/>
+<rect x="11" y="25" width="26" height="24" fill="#536b3e"/>
+<rect x="14" y="28" width="20" height="18" fill="#71894c"/>
+<rect x="21" y="26" width="6" height="22" fill="#405333"/>
 <rect x="16" y="48" width="16" height="3" fill="#b08b5b"/>
 <!-- arms and wrapped fists -->
-<rect x="4" y="30" width="9" height="17" fill="#354a62"/><rect x="35" y="30" width="9" height="17" fill="#354a62"/>
+<rect x="4" y="30" width="9" height="17" fill="#40583a"/><rect x="35" y="30" width="9" height="17" fill="#40583a"/>
 <rect x="1" y="39" width="11" height="8" fill="#d9c6a4"/><rect x="36" y="39" width="11" height="8" fill="#d9c6a4"/>
 <rect x="2" y="41" width="9" height="2" fill="#a88c6a"/><rect x="37" y="41" width="9" height="2" fill="#a88c6a"/>
 <!-- head, hair and neck -->
@@ -24,6 +24,6 @@
 <rect x="13" y="22" width="22" height="5" fill="#26394c"/>
 <rect x="17" y="23" width="14" height="3" fill="#b08b5b"/>
 <!-- pixel highlights -->
-<rect x="10" y="31" width="3" height="10" fill="#6c8098"/><rect x="35" y="31" width="3" height="10" fill="#6c8098"/>
-<rect x="15" y="31" width="3" height="10" fill="#70849a"/><rect x="30" y="31" width="3" height="10" fill="#70849a"/>
+<rect x="10" y="31" width="3" height="10" fill="#536b3e"/><rect x="35" y="31" width="3" height="10" fill="#536b3e"/>
+<rect x="15" y="31" width="3" height="10" fill="#71894c"/><rect x="30" y="31" width="3" height="10" fill="#71894c"/>
 </svg>
