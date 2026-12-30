@@ -17,6 +17,13 @@ var potions := 2
 var companion_eira := false
 var in_battle := false
 var enemy_hp := 24
+var enemy_max_hp := 24
+var enemy_name := "Лесной слизень"
+var enemy_kind := "slime"
+var enemy_damage_min := 3
+var enemy_damage_max := 6
+var enemy_charge_min := 8
+var enemy_charge_max := 11
 var enemy_turn := 0
 var arden_level := 1
 var arden_exp := 0
@@ -83,7 +90,7 @@ func _move_player(delta: float) -> void:
         var candidate := player_pos + direction * PLAYER_SPEED * delta
         if not _blocked(candidate):
             player_pos = candidate
-        if zone == "forest" and quest_stage == 1 and player_pos.distance_to(Vector2(20*TILE, 6*TILE)) < 28:
+        if zone == "forest" and quest_stage >= 1 and player_pos.distance_to(Vector2(20*TILE, 6*TILE)) < 28:
             _start_battle()
 
 func _blocked(pos: Vector2) -> bool:
@@ -210,11 +217,39 @@ func _talk(npc: Dictionary) -> void:
 
 func _start_battle() -> void:
     in_battle = true
-    enemy_hp = 24
     enemy_turn = 0
     guarding = false
     enemy_charge = false
-    battle_log = "Лесной слизень выпрыгивает из травы! Твой ход."
+    if quest_stage == 1:
+        enemy_kind = "slime"
+        enemy_name = "Лесной слизень"
+        enemy_max_hp = 24
+        enemy_damage_min = 3
+        enemy_damage_max = 6
+        enemy_charge_min = 8
+        enemy_charge_max = 11
+        battle_log = "Лесной слизень выпрыгивает из травы! Твой ход."
+    else:
+        var encounter := randi_range(0, 1)
+        if encounter == 0:
+            enemy_kind = "beetle"
+            enemy_name = "Мшистый жук"
+            enemy_max_hp = 34
+            enemy_damage_min = 4
+            enemy_damage_max = 7
+            enemy_charge_min = 9
+            enemy_charge_max = 12
+            battle_log = "Из-под корней выбирается мшистый жук! Твой ход."
+        else:
+            enemy_kind = "wisp"
+            enemy_name = "Терновый огонёк"
+            enemy_max_hp = 20
+            enemy_damage_min = 5
+            enemy_damage_max = 8
+            enemy_charge_min = 10
+            enemy_charge_max = 13
+            battle_log = "Между деревьями вспыхивает терновый огонёк! Твой ход."
+    enemy_hp = enemy_max_hp
 
 func _battle_action(action: String) -> void:
     if not in_battle:
@@ -265,21 +300,21 @@ func _battle_action(action: String) -> void:
         return
 
     enemy_turn += 1
-    var incoming := randi_range(3, 6) + int(enemy_turn / 4)
+    var incoming := randi_range(enemy_damage_min, enemy_damage_max) + int(enemy_turn / 4)
     var enemy_message := ""
     if enemy_charge:
         battle_anim_kind = "enemy_blast"
         battle_anim_time = 0.7
         battle_flash = 0.22
-        incoming = randi_range(8, 11)
-        enemy_message = "Слизень выпускает заряженный плевок!"
+        incoming = randi_range(enemy_charge_min, enemy_charge_max)
+        enemy_message = "Жук бросается всем телом!" if enemy_kind == "beetle" else ("Огонёк выпускает терновый импульс!" if enemy_kind == "wisp" else "Слизень выпускает заряженный плевок!")
         enemy_charge = false
     elif enemy_turn % 3 == 0:
         enemy_charge = true
-        enemy_message = "Слизень раздувается и готовит сильную атаку!"
+        enemy_message = "Жук пригибается и готовится к рывку!" if enemy_kind == "beetle" else ("Огонёк мерцает, собирая энергию!" if enemy_kind == "wisp" else "Слизень раздувается и готовит сильную атаку!")
         incoming = 0
     else:
-        enemy_message = "Слизень атакует."
+        enemy_message = "Жук щёлкает хитиновыми лапами!" if enemy_kind == "beetle" else ("Огонёк жалит вспышкой!" if enemy_kind == "wisp" else "Слизень атакует.")
     if guarding and incoming > 0:
         incoming = maxi(1, int(ceil(float(incoming) * 0.35)))
         battle_log += "\nЗащита снизила урон до %d. %s" % [incoming, enemy_message]
@@ -1043,10 +1078,26 @@ func _draw_battle(view: Vector2) -> void:
     if battle_anim_time > 0.0 and battle_anim_kind == "enemy_blast":
         slime_scale += 0.18
     var slime_size := Vector2(100,60) * slime_scale
-    draw_rect(Rect2(slime_x,slime_y+60-slime_size.y,slime_size.x,slime_size.y),Color("#d8cf42"))
-    draw_rect(Rect2(slime_x+30,slime_y+5,10,10),Color("#17231e"))
-    draw_rect(Rect2(slime_x+68,slime_y+5,10,10),Color("#17231e"))
-    draw_rect(Rect2(slime_x+24,slime_y+30,52,5),Color("#9a8d31"))
+    if enemy_kind == "slime":
+        draw_rect(Rect2(slime_x,slime_y+60-slime_size.y,slime_size.x,slime_size.y),Color("#d8cf42"))
+        draw_rect(Rect2(slime_x+30,slime_y+5,10,10),Color("#17231e"))
+        draw_rect(Rect2(slime_x+68,slime_y+5,10,10),Color("#17231e"))
+        draw_rect(Rect2(slime_x+24,slime_y+30,52,5),Color("#9a8d31"))
+    elif enemy_kind == "beetle":
+        draw_rect(Rect2(slime_x+8,slime_y+12,84,48),Color("#426b43"))
+        draw_rect(Rect2(slime_x+17,slime_y+4,66,48),Color("#628b4d"))
+        draw_rect(Rect2(slime_x+27,slime_y+17,10,9),Color("#f0d47a"))
+        draw_rect(Rect2(slime_x+64,slime_y+17,10,9),Color("#f0d47a"))
+        draw_rect(Rect2(slime_x+3,slime_y+43,22,8),Color("#344c36"))
+        draw_rect(Rect2(slime_x+75,slime_y+43,22,8),Color("#344c36"))
+        draw_line(Vector2(slime_x+31,slime_y+7),Vector2(slime_x+50,slime_y-5),Color("#b0c477"),4.0)
+        draw_line(Vector2(slime_x+69,slime_y+7),Vector2(slime_x+52,slime_y-5),Color("#b0c477"),4.0)
+    else:
+        var wisp_y := slime_y + sin(world_time*4.0)*7.0
+        draw_colored_polygon(PackedVector2Array([Vector2(slime_x+50,wisp_y-8),Vector2(slime_x+88,wisp_y+25),Vector2(slime_x+72,wisp_y+62),Vector2(slime_x+28,wisp_y+62),Vector2(slime_x+12,wisp_y+25)]),Color("#9b75c6"))
+        draw_circle(Vector2(slime_x+38,wisp_y+24),5.0,Color("#f8e9b0"))
+        draw_circle(Vector2(slime_x+63,wisp_y+24),5.0,Color("#f8e9b0"))
+        draw_rect(Rect2(slime_x+42,wisp_y+42,18,4),Color("#543d70"))
     if battle_flash > 0.0:
         draw_rect(Rect2(slime_x-8,slime_y-8,116,76),Color("#fff1a8",0.32))
     if enemy_charge:
@@ -1057,7 +1108,7 @@ func _draw_battle(view: Vector2) -> void:
         "АРДЕН  Ур.%d  HP %d/%d  Дух %d/10  Опыт %d/%d" % [arden_level,hp,max_hp,spirit,arden_exp,exp_to_next],
         HORIZONTAL_ALIGNMENT_LEFT,view.x-68,14,Color("#f4e5bf"))
     draw_string(ThemeDB.fallback_font,Vector2(34,py+49),
-        "ЛЕСНОЙ СЛИЗЕНЬ  HP %d/24" % enemy_hp,
+        "%s  HP %d/%d" % [enemy_name.to_upper(),enemy_hp,enemy_max_hp],
         HORIZONTAL_ALIGNMENT_LEFT,view.x-68,14,Color("#e5d28f"))
     draw_string(ThemeDB.fallback_font,Vector2(34,py+78),battle_log,
         HORIZONTAL_ALIGNMENT_LEFT,view.x-68,13,Color("#e8d8b2"))
