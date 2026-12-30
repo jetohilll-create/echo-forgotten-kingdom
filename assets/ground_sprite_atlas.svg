@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="640" viewBox="0 0 1024 640" shape-rendering="crispEdges">
+<defs>
+<g id="g0"><rect width="128" height="128" fill="#668c50"/><path d="M8 20h12v8H8zm52 12h8v16h-8zm34 40h16v8H94zM22 88h8v18h-8zm76 22h12v8H98z" fill="#9db96a"/><path d="M32 48h8v8h-8zm60-28h8v8h-8zm-64 72h8v8h-8z" fill="#456b43"/></g>
+<g id="g1"><use href="#g0"/><path d="M16 60h8v12h-8zm44 40h8v12h-8zm40-72h8v12h-8z" fill="#7fa75a"/></g>
+<g id="g2"><use href="#g0"/><path d="M20 20h12v12H20zm68 56h12v12H88zM50 44h8v8h-8z" fill="#f0d78a"/><path d="M24 18h4v4h-4zm68 54h4v4h-4z" fill="#fff0c0"/></g>
+<g id="g3"><use href="#g0"/><path d="M20 32h8v18h-8zm54 22h8v18h-8zm22 40h8v18h-8z" fill="#315e3e"/><path d="M16 28h8v8h-8zm54 18h8v8h-8z" fill="#83aa5a"/></g>
+<g id="d0"><rect width="128" height="128" fill="#b18a5c"/><path d="M10 20h18v5H10zm62 32h20v5H72zM32 92h16v5H32zm58 20h20v5H90z" fill="#d0b07a"/><path d="M44 44h8v8h-8zm52-22h8v8h-8zM18 104h8v8h-8z" fill="#8e7455"/></g>
+<g id="d1"><use href="#d0"/><path d="M0 0h128v12H0zM0 116h128v12H0z" fill="#527a46"/></g>
+<g id="d2"><use href="#d0"/><path d="M0 0h12v128H0zm116 0h12v128h-12z" fill="#527a46"/></g>
+<g id="d3"><use href="#d0"/><path d="M0 0h128v14H0zm0 114h128v14H0zM0 0h14v128H0zm114 0h14v128h-14z" fill="#527a46"/></g>
+<g id="s0"><rect width="128" height="128" fill="#777d73"/><path d="M4 4h54v48H4zm62 4h56v40H66zM12 60h44v58H12zm54 0h56v58H66z" fill="#a5a796" stroke="#515c54" stroke-width="5"/></g>
+<g id="s1"><use href="#s0"/><path d="M8 12h44v8H8zm64 8h42v8H72zM18 74h32v8H18z" fill="#c3c5ae"/></g>
+<g id="w0"><rect width="128" height="128" fill="#397b91"/><path d="M12 28h54m18 30h32M20 94h42m20-74h22" stroke="#8dc4c2" stroke-width="7"/><path d="M20 48h20m50 52h22" stroke="#2d687d" stroke-width="5"/></g>
+<g id="w1"><use href="#w0"/><path d="M0 0h128v12H0z" fill="#d8e5cb"/><path d="M0 12h128v8H0z" fill="#805638"/></g>
+<g id="p0"><rect width="128" height="128" fill="#397b91"/><path d="M0 0h128v22H0z" fill="#668c50"/><path d="M0 22h128v8H0z" fill="#d9d2aa"/><path d="M16 40h32v16H16zm66 44h28v14H82z" fill="#8dc4c2"/></g>
+<g id="fern"><path d="M64 124V50M64 88L22 48m42 54 44-56M64 72 40 24m24 56 28-48" stroke="#315e3e" stroke-width="9" fill="none"/><path d="M20 48l-4-24 28 16zm88-56-2 24-26-12zM40 24 34 4l26 12zm52 8 12-20-26 8z" fill="#79a94f"/></g>
+<g id="flower"><path d="M64 124V70" stroke="#416b3e" stroke-width="8"/><circle cx="64" cy="54" r="17" fill="#e8d68e"/><circle cx="64" cy="32" r="13" fill="#fff0c0"/><circle cx="86" cy="54" r="13" fill="#fff0c0"/><circle cx="64" cy="76" r="13" fill="#fff0c0"/><circle cx="42" cy="54" r="13" fill="#fff0c0"/><circle cx="64" cy="54" r="7" fill="#e2a94f"/></g>
+<g id="mush"><path d="M58 118V76h12v42z" fill="#ead4aa"/><path d="M22 76q2-46 42-46t42 46z" fill="#bd5145"/><path d="M44 54h8v8h-8zm36 8h8v8h-8z" fill="#fff0c0"/></g>
+<g id="rock"><path d="M8 108q8-52 42-52 18-46 52-24 26 10 18 76z" fill="#777d73" stroke="#515c54" stroke-width="6"/><path d="M26 76q14-26 34-10l18-20q26 4 30 32z" fill="#a5a796"/></g>
+</defs>
+<use href="#g0" x="0" y="0"/>
+<use href="#g1" x="128" y="0"/>
+<use href="#g2" x="256" y="0"/>
+<use href="#g3" x="384" y="0"/>
+<use href="#g0" x="512" y="0"/>
+<use href="#g1" x="640" y="0"/>
+<use href="#g2" x="768" y="0"/>
+<use href="#g3" x="896" y="0"/>
+<use href="#d0" x="0" y="128"/>
+<use href="#d1" x="128" y="128"/>
+<use href="#d2" x="256" y="128"/>
+<use href="#d3" x="384" y="128"/>
+<use href="#d0" x="512" y="128"/>
+<use href="#d1" x="640" y="128"/>
+<use href="#d2" x="768" y="128"/>
+<use href="#d3" x="896" y="128"/>
+<use href="#s0" x="0" y="256"/>
+<use href="#s1" x="128" y="256"/>
+<use href="#s0" x="256" y="256"/>
+<use href="#s1" x="384" y="256"/>
+<use href="#s0" x="512" y="256"/>
+<use href="#s1" x="640" y="256"/>
+<use href="#s0" x="768" y="256"/>
+<use href="#s1" x="896" y="256"/>
+<use href="#w0" x="0" y="384"/>
+<use href="#w1" x="128" y="384"/>
+<use href="#w0" x="256" y="384"/>
+<use href="#w1" x="384" y="384"/>
+<use href="#w0" x="512" y="384"/>
+<use href="#w1" x="640" y="384"/>
+<use href="#w0" x="768" y="384"/>
+<use href="#w1" x="896" y="384"/>
+<use href="#fern" x="0" y="512"/>
+<use href="#flower" x="128" y="512"/>
+<use href="#mush" x="256" y="512"/>
+<use href="#rock" x="384" y="512"/>
+<use href="#undefined" x="512" y="512"/>
+<use href="#undefined" x="640" y="512"/>
+<use href="#undefined" x="768" y="512"/>
+<use href="#undefined" x="896" y="512"/>
+</svg>
