@@ -2,6 +2,7 @@ extends Node2D
 
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
 const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
+const PREPARED_GRASS_TILE := preload("res://assets/grass_tile_prepared.png")
 const EXTRACTED_WORLD_SPRITES := preload("res://assets/world_sprites.png")
 const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
 const WORLD_OBJECT_ATLAS := preload("res://assets/world_object_sprite_atlas.svg")
@@ -486,9 +487,13 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # One authored ground image fills the region; no checkerboard stamping or repeated tiles.
+    # Fill the world with the prepared grass tile from the project's original terrain atlas.
+    # This is the existing authored sprite, repeated at the game's native 32px tile size.
     var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
-    draw_texture_rect_region(GROUND_SPRITE_ATLAS, Rect2(Vector2.ZERO, Vector2(size * TILE)), Rect2(0, 0, 128, 128), Color.WHITE, false)
+    for tile_y in range(size.y):
+        for tile_x in range(size.x):
+            var tile_pos := Vector2(tile_x * TILE, tile_y * TILE)
+            draw_texture_rect(PREPARED_GRASS_TILE, Rect2(tile_pos, Vector2(TILE, TILE)), false)
 
 func _draw_village() -> void:
     # A smaller, legible village plan: narrow lanes, compact square and yards.
