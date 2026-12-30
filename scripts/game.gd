@@ -411,6 +411,13 @@ func _draw_forest() -> void:
         _draw_mushrooms(p)
     _draw_roots(Vector2(690,165),58)
     _draw_roots(Vector2(1460,300),72)
+    # Mossy rock shelves and overgrown ground mark the forest's older, quieter corners.
+    _draw_rock_cluster(Vector2(70,700),1.0)
+    _draw_rock_cluster(Vector2(870,250),0.85)
+    _draw_rock_cluster(Vector2(1530,690),1.15)
+    _draw_moss_patch(Vector2(570,1010),1.0)
+    _draw_moss_patch(Vector2(1150,1120),0.8)
+    _draw_moss_patch(Vector2(1800,430),0.9)
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     # Shadow, timber frame and wall.
@@ -565,6 +572,37 @@ func _draw_pot(pos: Vector2, flower: Color) -> void:
     draw_rect(Rect2(pos,Vector2(16,12)),Color("#9a6547"))
     draw_rect(Rect2(pos+Vector2(2,-7),Vector2(12,8)),flower)
     draw_rect(Rect2(pos+Vector2(7,-12),Vector2(3,8)),Color("#57884b"))
+
+func _draw_rock_cluster(pos: Vector2, scale: float) -> void:
+    # Layered angular boulders with chipped highlights and moss along the shaded edge.
+    var s := scale
+    draw_rect(Rect2(pos+Vector2(4,38)*s,Vector2(88,12)*s),Color(0.06,0.09,0.07,0.24))
+    draw_colored_polygon(PackedVector2Array([
+        pos+Vector2(2,30)*s,pos+Vector2(12,13)*s,pos+Vector2(31,5)*s,
+        pos+Vector2(48,12)*s,pos+Vector2(58,29)*s,pos+Vector2(49,43)*s,
+        pos+Vector2(12,43)*s
+    ]),Color("#565e58"))
+    draw_colored_polygon(PackedVector2Array([
+        pos+Vector2(20,27)*s,pos+Vector2(27,10)*s,pos+Vector2(43,13)*s,
+        pos+Vector2(51,29)*s,pos+Vector2(43,37)*s,pos+Vector2(19,37)*s
+    ]),Color("#85877a"))
+    draw_rect(Rect2(pos+Vector2(27,13)*s,Vector2(14,4)*s),Color("#b1ad96"))
+    draw_rect(Rect2(pos+Vector2(8,31)*s,Vector2(15,4)*s),Color("#6e7766"))
+    draw_rect(Rect2(pos+Vector2(35,38)*s,Vector2(25,4)*s),Color("#496c46"))
+    draw_rect(Rect2(pos+Vector2(57,30)*s,Vector2(13,5)*s),Color("#5a7c49"))
+
+func _draw_moss_patch(pos: Vector2, scale: float) -> void:
+    # Irregular low moss and grass tufts blend into the forest floor.
+    var s := scale
+    draw_colored_polygon(PackedVector2Array([
+        pos+Vector2(0,14)*s,pos+Vector2(13,5)*s,pos+Vector2(31,8)*s,
+        pos+Vector2(46,2)*s,pos+Vector2(63,13)*s,pos+Vector2(51,23)*s,
+        pos+Vector2(17,25)*s
+    ]),Color("#456c45",0.76))
+    for i in range(5):
+        var x := float(i)*11.0
+        draw_line(pos+Vector2(x+8,15)*s,pos+Vector2(x+4,5+(i%2)*3)*s,Color("#91aa60"),2.0)
+        draw_rect(Rect2(pos+Vector2(x+10,16)*s,Vector2(4,3)*s),Color("#a3b96a"))
 
 func _draw_fern(pos: Vector2) -> void:
     # Fan-shaped fern leaves with alternating greens and a visible central stem.
