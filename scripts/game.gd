@@ -241,6 +241,12 @@ func _talk(npc: Dictionary) -> void:
             dialog_text = "Два голоса звучат в унисон. Каменная печать вспыхивает, открывая проход глубже в руины. Древнее испытание пробуждено."
             quest_stage = 5
             message = "Печать пробуждена. Впереди — испытание древнего королевства."
+        elif quest_stage == 5:
+            dialog_open = false
+            _start_battle()
+            return
+        elif quest_stage >= 6:
+            dialog_text = "Страж склонил голову. Печать признала вас хранителями древнего знания."
         else:
             dialog_text = "Камень безмолвен. Здесь не хватает второго голоса."
     elif name == "Торен":
@@ -260,7 +266,19 @@ func _start_battle() -> void:
     enemy_turn = 0
     guarding = false
     enemy_charge = false
-    if quest_stage == 1:
+    if zone == "ruins" and quest_stage == 5:
+        enemy_kind = "guardian"
+        enemy_name = "Страж Печати"
+        enemy_max_hp = 92
+        enemy_damage_min = 7
+        enemy_damage_max = 10
+        enemy_charge_min = 14
+        enemy_charge_max = 18
+        enemy_gold_reward = 35
+        enemy_exp_reward = 65
+        enemy_charge_interval = 3
+        battle_log = "Страж древнего королевства пробуждается. Арден, приготовься!"
+    elif quest_stage == 1:
         enemy_kind = "slime"
         enemy_name = "Лесной слизень"
         enemy_max_hp = 24
@@ -386,6 +404,8 @@ func _win_battle() -> void:
     guarding = false
     if enemy_kind == "slime" and quest_stage == 1:
         quest_stage = 2
+    elif enemy_kind == "guardian" and quest_stage == 5:
+        quest_stage = 6
     gold += enemy_gold_reward
     arden_exp += enemy_exp_reward
     var level_messages: Array[String] = []
@@ -398,7 +418,7 @@ func _win_battle() -> void:
         spirit = mini(10, spirit + 2)
         level_messages.append("Уровень %d!" % arden_level)
     var level_message := " " + " ".join(level_messages) if not level_messages.is_empty() else ""
-    var return_hint := " Вернись к Мэре." if quest_stage == 2 else ""
+    var return_hint := " Вернись к Мэре." if quest_stage == 2 else (" Глава I завершена: тайна печати раскрыта." if quest_stage == 6 else "")
     message = "%s побеждён! +%d золота, +%d опыта.%s%s" % [enemy_name,enemy_gold_reward,enemy_exp_reward,level_message,return_hint]
 
 func _draw() -> void:
@@ -1163,6 +1183,15 @@ func _draw_battle(view: Vector2) -> void:
         draw_rect(Rect2(slime_x+75,slime_y+43,22,8),Color("#344c36"))
         draw_line(Vector2(slime_x+31,slime_y+7),Vector2(slime_x+50,slime_y-5),Color("#b0c477"),4.0)
         draw_line(Vector2(slime_x+69,slime_y+7),Vector2(slime_x+52,slime_y-5),Color("#b0c477"),4.0)
+    elif enemy_kind == "guardian":
+        draw_rect(Rect2(slime_x+15,slime_y+3,70,62),Color("#777d78"))
+        draw_rect(Rect2(slime_x+23,slime_y-9,54,30),Color("#a6a18b"))
+        draw_rect(Rect2(slime_x+29,slime_y+3,10,8),Color("#e4c66e"))
+        draw_rect(Rect2(slime_x+61,slime_y+3,10,8),Color("#e4c66e"))
+        draw_rect(Rect2(slime_x+4,slime_y+24,18,34),Color("#626d6a"))
+        draw_rect(Rect2(slime_x+78,slime_y+24,18,34),Color("#626d6a"))
+        draw_rect(Rect2(slime_x+34,slime_y+34,32,8),Color("#d0bd83"))
+        draw_line(Vector2(slime_x+50,slime_y-10),Vector2(slime_x+50,slime_y-25),Color("#c4b58a"),5.0)
     else:
         var wisp_y := slime_y + sin(world_time*4.0)*7.0
         draw_colored_polygon(PackedVector2Array([Vector2(slime_x+50,wisp_y-8),Vector2(slime_x+88,wisp_y+25),Vector2(slime_x+72,wisp_y+62),Vector2(slime_x+28,wisp_y+62),Vector2(slime_x+12,wisp_y+25)]),Color("#9b75c6"))
