@@ -481,11 +481,8 @@ func _draw_ground() -> void:
     for y in range(size.y):
         for x in range(size.x):
             var seed := posmod(x * 17 + y * 29 + x * y * 3, cols * rows)
-            var sx := (seed % cols) * ENV_CELL
-            var sy := int(seed / cols) * ENV_CELL
-            var src := Rect2(sx, sy, ENV_CELL, ENV_CELL)
-            var dst := Rect2(Vector2(x * TILE, y * TILE), Vector2(TILE, TILE))
-            draw_texture_rect_region(ENVIRONMENT_ATLAS, dst, src, Color.WHITE, false)
+            var cell := Vector2i(seed % cols, int(seed / cols))
+            _draw_env_cell(cell, Vector2(x * TILE, y * TILE), Vector2(TILE, TILE))
 
 func _draw_village() -> void:
     # Main village plan: connected lanes, a central square and small residential yards.
