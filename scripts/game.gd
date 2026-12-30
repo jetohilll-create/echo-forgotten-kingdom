@@ -47,6 +47,8 @@ var battle_anim_time := 0.0
 var battle_anim_kind := ""
 var battle_idle_time := 0.0
 var battle_flash := 0.0
+var impact_timer := 0.0
+var impact_kind := "hit"
 var message := "Ты прибыл в Лунный Ручей. Поговори с Мэрой у колодца."
 var dialog_open := false
 var dialog_text := ""
@@ -89,6 +91,7 @@ func _process(delta: float) -> void:
     if in_battle and battle_anim_time <= 0.0:
         battle_idle_time += delta
     battle_flash = maxf(0.0, battle_flash - delta)
+    impact_timer = maxf(0.0, impact_timer - delta)
     if not in_battle and not dialog_open:
         _move_player(delta)
     queue_redraw()
@@ -376,6 +379,8 @@ func _battle_action(action: String) -> void:
         battle_idle_time = 0.0
         battle_anim_time = 0.42 if action == "hit" else (0.62 if action == "heavy" else 0.9)
         battle_flash = 0.16
+        impact_timer = 0.30 if action == "hit" else (0.42 if action == "heavy" else 0.58)
+        impact_kind = action
     battle_log = action_text
     if enemy_hp <= 0:
         _win_battle()
@@ -1235,6 +1240,23 @@ func _draw_battle(view: Vector2) -> void:
         draw_rect(Rect2(slime_x+42,wisp_y+42,18,4),Color("#543d70"))
     if battle_flash > 0.0:
         draw_rect(Rect2(slime_x-8,slime_y-8,116,76),Color("#fff1a8",0.32))
+    # Impact feedback: expanding shock ring and directional sparks.
+    if impact_timer > 0.0:
+        var impact_duration := 0.30 if impact_kind == "hit" else (0.42 if impact_kind == "heavy" else 0.58)
+        var impact_progress := 1.0 - impact_timer / impact_duration
+        var impact_radius := 13.0 + impact_progress * (28.0 if impact_kind == "heavy" else 21.0)
+        var impact_center := Vector2(slime_x + 50.0, slime_y + 28.0)
+        var impact_alpha := clampf(impact_timer * 3.4, 0.0, 1.0)
+        var impact_color := Color("#fff0a6", impact_alpha)
+        draw_arc(impact_center, impact_radius, 0.0, TAU, 12, impact_color, 3.0)
+        draw_line(impact_center + Vector2(-impact_radius-5,0), impact_center + Vector2(-impact_radius+3,0), impact_color, 3.0)
+        draw_line(impact_center + Vector2(impact_radius-3,0), impact_center + Vector2(impact_radius+5,0), impact_color, 3.0)
+        draw_line(impact_center + Vector2(0,-impact_radius-5), impact_center + Vector2(0,-impact_radius+3), impact_color, 3.0)
+        if impact_kind in ["heavy","combo"]:
+            draw_line(impact_center + Vector2(-18,-18), impact_center + Vector2(-29,-29), Color("#f4d36c",impact_alpha), 4.0)
+            draw_line(impact_center + Vector2(18,-12), impact_center + Vector2(30,-23), Color("#f4d36c",impact_alpha), 4.0)
+            draw_line(impact_center + Vector2(12,18), impact_center + Vector2(23,29), Color("#f4d36c",impact_alpha), 4.0)
+
     if enemy_charge:
         var charge_pulse := 8.0 + sin(world_time*9.0)*2.0
         if enemy_kind == "beetle":
