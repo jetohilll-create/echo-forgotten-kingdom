@@ -1,4 +1,3 @@
-
 name: Godot 4.8 validation
 
 on:
@@ -16,6 +15,12 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
+
+      - name: Install virtual display
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
 
       - name: Download Godot 4.8
         shell: bash
@@ -50,10 +55,18 @@ jobs:
             exit 1
           fi
 
-      - name: Upload validation logs
+      - name: Capture gameplay screenshot
+        shell: bash
+        run: |
+          set -o pipefail
+          timeout 45s xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 "$GODOT_BIN" --path . --script res://scripts/ci_capture.gd 2>&1 | tee artifacts/screenshot.log
+          test -s artifacts/gameplay.png
+          file artifacts/gameplay.png
+
+      - name: Upload validation logs and screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: godot-validation-logs
+          name: godot-validation-and-screenshot
           path: artifacts/
           if-no-files-found: warn
