@@ -63,12 +63,14 @@ jobs:
           test -s artifacts/gameplay.png
           file artifacts/gameplay.png
 
-      - name: Encode battle showcase video
+      - name: Encode battle and walk-cycle showcase videos
         shell: bash
         run: |
           set -euo pipefail
           ffmpeg -y -framerate 24 -i artifacts/battle_video_frames/frame_%04d.png -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/arden-vs-guardian.mp4
           test -s artifacts/arden-vs-guardian.mp4
+          ffmpeg -y -framerate 12 -i artifacts/walk_video_frames/frame_%04d.png -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/arden-walk-cycle.mp4
+          test -s artifacts/arden-walk-cycle.mp4
 
       - name: Upload validation logs and screenshot
         if: always()
