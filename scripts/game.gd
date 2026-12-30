@@ -400,6 +400,7 @@ func _draw_forest() -> void:
     _draw_notice_board(Vector2(1610,930))
     _draw_woodpile(Vector2(1580,1000))
     _draw_pond(Vector2(1250,250),Vector2(175,105))
+    _draw_bridge(Vector2(1284,316),108)
     _draw_fallen_log(Vector2(430,1080),110)
     _draw_fallen_log(Vector2(1180,760),95)
 
@@ -562,6 +563,23 @@ func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
         center+Vector2(size.x*0.5,0),center+Vector2(size.x*0.35,size.y*0.35),
         center+Vector2(0,size.y*0.5),center+Vector2(-size.x*0.35,size.y*0.35)
     ]),color)
+
+func _draw_bridge(pos: Vector2, width: float) -> void:
+    # Narrow timber footbridge over the pond edge, built from distinct pixel planks.
+    draw_rect(Rect2(pos+Vector2(0,20),Vector2(width,12)),Color(0.08,0.12,0.08,0.30))
+    draw_rect(Rect2(pos+Vector2(0,7),Vector2(width,25)),Color("#493526"))
+    draw_rect(Rect2(pos+Vector2(4,5),Vector2(width-8,22)),Color("#a77a4b"))
+    draw_rect(Rect2(pos+Vector2(4,5),Vector2(width-8,4)),Color("#c09159"))
+    for i in range(7):
+        var x := pos.x + 7.0 + float(i) * (width-18.0) / 6.0
+        draw_rect(Rect2(x,pos.y+9,4,15),Color("#795237"))
+        draw_rect(Rect2(x+1,pos.y+10,1,11),Color("#bd9059"))
+    # Low side rails and square posts.
+    draw_rect(Rect2(pos+Vector2(0,2),Vector2(width,4)),Color("#68472f"))
+    draw_rect(Rect2(pos+Vector2(0,25),Vector2(width,4)),Color("#68472f"))
+    for x in [0.0,width-6.0]:
+        draw_rect(Rect2(pos+Vector2(x,0),Vector2(6,31)),Color("#543a2a"))
+        draw_rect(Rect2(pos+Vector2(x+1,1),Vector2(3,5)),Color("#c09159"))
 
 func _draw_fallen_log(pos: Vector2, width: float) -> void:
     # Broken bark silhouette, cut ends and moss pixels.
