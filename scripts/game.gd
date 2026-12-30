@@ -484,95 +484,77 @@ func _draw_ground() -> void:
             _draw_env_cell(Vector2i(cell_x,0), Vector2(x*TILE,y*TILE), Vector2(TILE,TILE))
 
 func _draw_village() -> void:
-    # Main village plan: connected lanes, a central square and small residential yards.
-    # The paths are deliberately narrower than the old empty cross-shaped roads.
-    # Narrow, gently bending village lanes with irregular grassy shoulders.
+    # A smaller, legible village plan: narrow lanes, compact square and yards.
     _draw_path_poly([
-        Vector2(408,0), Vector2(468,0), Vector2(468,316), Vector2(506,360),
-        Vector2(506,500), Vector2(480,548), Vector2(470,960), Vector2(410,960),
-        Vector2(416,548), Vector2(382,516), Vector2(382,380), Vector2(408,330)
+        Vector2(420,0), Vector2(468,0), Vector2(468,330), Vector2(492,360),
+        Vector2(492,760), Vector2(444,760), Vector2(444,378), Vector2(420,344)
     ], Color("#b99a70"))
-    # A narrow, slightly uneven village lane links the homes and gardens.
     _draw_path_poly([
-        Vector2(0,448), Vector2(1280,448), Vector2(1280,496), Vector2(0,496)
+        Vector2(0,420), Vector2(1280,420), Vector2(1280,468), Vector2(0,468)
     ], Color("#b99a70"))
-    # The market square opens out around the well and stall, with soft corners.
+    # Market square is a modest widened junction, not a giant empty slab.
     _draw_path_poly([
-        Vector2(506,398), Vector2(908,398), Vector2(936,420), Vector2(936,534),
-        Vector2(908,558), Vector2(506,534)
+        Vector2(492,390), Vector2(820,390), Vector2(850,414), Vector2(850,510),
+        Vector2(820,534), Vector2(492,510), Vector2(472,486), Vector2(472,414)
     ], Color("#c5a77c"))
-    # Fine worn marks follow the lane; a few stones soften the hard edges.
-    for i in range(28):
-        var x := 24.0 + float((i * 79) % 1220)
-        var y := 452.0 + float((i * 17) % 34)
-        draw_rect(Rect2(x,y,5+(i%3)*2,2),Color("#8f7658",0.48))
-    for p in [Vector2(390,345),Vector2(480,330),Vector2(480,540),Vector2(385,540),
-        Vector2(910,420),Vector2(910,510),Vector2(250,448),Vector2(670,448)]:
+    for i in range(24):
+        var x := 20.0 + float((i * 83) % 1240)
+        var y := 430.0 + float((i * 19) % 30)
+        draw_rect(Rect2(x,y,4+(i%3)*2,2),Color("#8f7658",0.42))
+    for p in [Vector2(402,370),Vector2(470,370),Vector2(470,520),Vector2(402,520),
+        Vector2(820,410),Vector2(820,500)]:
         _draw_stone(p)
 
-    # Distinct homes with porches, chimneys, window light and small gardens.
-    _draw_house(Vector2(28,38), Color("#8d493d"), Color("#d6b77d"))
-    _draw_house(Vector2(465,22), Color("#4d6574"), Color("#c7b17e"))
-    _draw_house(Vector2(845,255), Color("#78523c"), Color("#d2b87e"))
-    _draw_house(Vector2(1045,610), Color("#6d5948"), Color("#c8b27f"))
-    _draw_house(Vector2(70,650), Color("#55734f"), Color("#c9b57f"))
-    _draw_house(Vector2(1030,70), Color("#8a6045"), Color("#d8c28e"))
+    # Houses are set back from the lane and kept fully inside the visible world.
+    _draw_house(Vector2(40,45), Color("#8d493d"), Color("#d6b77d"))
+    _draw_house(Vector2(565,38), Color("#4d6574"), Color("#c7b17e"))
+    _draw_house(Vector2(930,210), Color("#78523c"), Color("#d2b87e"))
+    _draw_house(Vector2(1030,610), Color("#6d5948"), Color("#c8b27f"))
+    _draw_house(Vector2(55,650), Color("#55734f"), Color("#c9b57f"))
 
-    # Central well, market and notice board create a readable village square.
-    _draw_well(Vector2(278,190))
-    _draw_stall(Vector2(440,290))
-    _draw_notice_board(Vector2(585,575))
-    _draw_bench(Vector2(700,545))
-    _draw_bench(Vector2(820,545))
-    _draw_lamp(Vector2(560,350))
-    _draw_lamp(Vector2(925,540))
-    _draw_lamp(Vector2(355,560))
-    _draw_lamp(Vector2(505,650))
+    # Central well, market stall and village notice board.
+    _draw_well(Vector2(275,205))
+    _draw_stall(Vector2(535,300))
+    _draw_notice_board(Vector2(610,555))
+    _draw_bench(Vector2(705,555))
+    _draw_bench(Vector2(790,555))
+    _draw_lamp(Vector2(530,365))
+    _draw_lamp(Vector2(865,520))
+    _draw_lamp(Vector2(360,555))
 
-    # Layered trees around the outskirts; keep the central routes and buildings visible.
-    for p in [Vector2(188,4),Vector2(760,80),Vector2(1160,120),Vector2(650,690),
-        Vector2(1180,800),Vector2(40,850),Vector2(900,820),Vector2(270,700)]:
-        _draw_tree(p, false)
-    # Flower beds and bushes around paths and fences.
-    for p in [Vector2(252,366),Vector2(402,365),Vector2(700,540),Vector2(1080,760),
-        Vector2(610,210),Vector2(735,300),Vector2(970,315),Vector2(1120,520),
-        Vector2(180,580),Vector2(930,700)]:
+    # Trees frame the settlement while leaving roads and house fronts open.
+    for p in [Vector2(190,12),Vector2(760,80),Vector2(1160,100),
+        Vector2(1180,800),Vector2(35,850),Vector2(900,820),Vector2(270,760)]:
+        _draw_tree(p,false)
+    for p in [Vector2(250,360),Vector2(380,350),Vector2(900,320),
+        Vector2(1080,760),Vector2(610,205),Vector2(970,540),Vector2(180,580)]:
         _draw_flowers(p)
-    for p in [Vector2(620,130),Vector2(680,160),Vector2(990,180),Vector2(1130,350),
-        Vector2(140,560),Vector2(750,760),Vector2(900,740)]:
+    for p in [Vector2(620,130),Vector2(680,160),Vector2(990,180),
+        Vector2(1130,350),Vector2(140,560),Vector2(750,760)]:
         _draw_bush(p)
 
-    # Fenced vegetable gardens and a small orchard.
-    _draw_fence_rect(Rect2(760,365,145,82))
+    # Vegetable beds sit in a fenced yard away from the central walkway.
+    _draw_fence_rect(Rect2(900,390,150,92))
     for row in range(3):
         for col in range(6):
-            var bed := Vector2(775+col*20,380+row*18)
+            var bed := Vector2(914+col*21,404+row*20)
             draw_rect(Rect2(bed,Vector2(14,9)),Color("#765337"))
             draw_rect(Rect2(bed+Vector2(3,-3),Vector2(8,5)),
                 [Color("#7da45c"),Color("#91ad58"),Color("#b7a24f")][(row+col)%3])
-    for p in [Vector2(1120,670),Vector2(1170,670),Vector2(1120,730),Vector2(1170,730)]:
-        _draw_tree(p,false)
-    # Domestic details: woodpile, laundry, flower pots and a cart.
-    _draw_woodpile(Vector2(920,320))
-    _draw_laundry(Vector2(650,665))
-    _draw_cart(Vector2(610,465))
-    _draw_pot(Vector2(820,330),Color("#d77b79"))
+
+    _draw_woodpile(Vector2(1070,300))
+    _draw_laundry(Vector2(650,690))
+    _draw_cart(Vector2(600,485))
+    _draw_pot(Vector2(870,330),Color("#d77b79"))
     _draw_pot(Vector2(960,590),Color("#e7c56e"))
-    _draw_fence_rect(Rect2(55,610,175,95))
-    _draw_fence_rect(Rect2(1010,570,190,115))
-    # Small lived-in yard clusters: herb rows, stepping stones and rain barrels.
-    for p in [Vector2(245,105),Vector2(245,128),Vector2(690,90),Vector2(700,112),
-        Vector2(980,275),Vector2(1002,275),Vector2(85,755),Vector2(108,755)]:
+    _draw_fence_rect(Rect2(55,610,155,90))
+    _draw_fence_rect(Rect2(1080,570,150,110))
+    for p in [Vector2(245,105),Vector2(245,128),Vector2(690,90),
+        Vector2(980,275),Vector2(1002,275),Vector2(85,755)]:
         _draw_bush(p)
-    for p in [Vector2(235,145),Vector2(720,145),Vector2(1000,300),Vector2(115,775)]:
-        _draw_pot(p,Color("#d77b79"))
-    # Short fence runs define property edges without boxing in the walkways.
     _draw_fence_rect(Rect2(235,72,90,54))
     _draw_fence_rect(Rect2(690,185,112,48))
-    _draw_fence_rect(Rect2(960,650,42,105))
-    # A shallow pond in the far corner, safely away from the village paths.
     _draw_pond(Vector2(65,180),Vector2(125,75))
-
 func _draw_forest() -> void:
     # Forest paths branch between clearings rather than forming a single cross.
     _draw_path_poly([
@@ -660,13 +642,15 @@ func _draw_lamp(pos: Vector2) -> void:
     draw_circle(pos + Vector2(11,5), 10.0, Color("#f2cf78",0.18))
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
-    # Composite building from the environment atlas: stone base, timber facade, roof, door and lit windows.
-    _draw_env_cell(Vector2i(0,4), pos, Vector2(128,64), wall)
-    _draw_env_cell(Vector2i(2,4), pos + Vector2(-8,-22), Vector2(144,58), roof)
-    _draw_env_cell(Vector2i(0,5), pos + Vector2(48,28), Vector2(32,42))
-    _draw_env_cell(Vector2i(1,5), pos + Vector2(12,24), Vector2(24,24))
-    _draw_env_cell(Vector2i(1,5), pos + Vector2(92,24), Vector2(24,24))
-
+    # Compact cottage footprint: stone foundation, timber walls, pitched roof,
+    # visible porch and a readable doorway. Keep all layers inside one footprint.
+    _draw_env_cell(Vector2i(3,0), pos + Vector2(8,48), Vector2(112,18), Color("#77766a"))
+    _draw_env_cell(Vector2i(0,4), pos + Vector2(8,20), Vector2(112,58), wall)
+    _draw_env_cell(Vector2i(2,4), pos, Vector2(128,48), roof)
+    _draw_env_cell(Vector2i(0,5), pos + Vector2(48,48), Vector2(28,30))
+    _draw_env_cell(Vector2i(1,5), pos + Vector2(18,42), Vector2(22,22))
+    _draw_env_cell(Vector2i(1,5), pos + Vector2(88,42), Vector2(22,22))
+    _draw_env_cell(Vector2i(3,5), pos + Vector2(48,70), Vector2(34,12), Color("#765237"))
 func _draw_tree(pos: Vector2, dark: bool) -> void:
     var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 4)
     var cell := Vector2i(variant, 6)
