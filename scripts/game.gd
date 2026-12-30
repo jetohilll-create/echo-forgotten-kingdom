@@ -1144,7 +1144,7 @@ func _draw_battle(view: Vector2) -> void:
     var lunge := 0.0
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         lunge = 26.0 * (1.0 - battle_anim_time / (0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)))
-    draw_ellipse(Vector2(arden_x+44-lunge,arden_y+108),Vector2(82,17),Color("#202c2a",0.58))
+    draw_circle(Vector2(arden_x+44-lunge,arden_y+108),13.0,Color("#202c2a",0.58))
     # Pixel-art back-view Arden sprite; fixed dimensions keep the silhouette stable during attacks.
     draw_texture_rect(ARDEN_BATTLE_TEXTURE,Rect2(arden_x-lunge,arden_y,88,112),false)
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
