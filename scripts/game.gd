@@ -623,8 +623,28 @@ func _draw_ruins() -> void:
     _draw_world_sprite(22, Vector2(580,360), Vector2(70,50))
 
 func _draw_path_poly(points: Array, base_color: Color) -> void:
-    # Path geometry is intentionally not procedurally painted. It will be supplied by authored path art.
-    pass
+    # Lay prepared dirt sprites inside the authored path polygon. The geometry only
+    # decides placement; every visible ground pixel comes from the sprite atlas.
+    if points.size() < 3:
+        return
+    var min_x := INF
+    var min_y := INF
+    var max_x := -INF
+    var max_y := -INF
+    for point in points:
+        min_x = minf(min_x, point.x)
+        min_y = minf(min_y, point.y)
+        max_x = maxf(max_x, point.x)
+        max_y = maxf(max_y, point.y)
+    const PATH_TILE := 64
+    var start_x := int(floor(min_x / PATH_TILE)) * PATH_TILE
+    var start_y := int(floor(min_y / PATH_TILE)) * PATH_TILE
+    for y in range(start_y, int(ceil(max_y / PATH_TILE)) * PATH_TILE, PATH_TILE):
+        for x in range(start_x, int(ceil(max_x / PATH_TILE)) * PATH_TILE, PATH_TILE):
+            var center := Vector2(x + PATH_TILE * 0.5, y + PATH_TILE * 0.5)
+            if Geometry2D.is_point_in_polygon(center, points):
+                var variant := posmod(int(x / PATH_TILE) * 7 + int(y / PATH_TILE) * 11, 4)
+                _draw_ground_sprite(8 + variant, Vector2(x, y), Vector2(PATH_TILE, PATH_TILE))
 
 func _draw_stone(pos: Vector2) -> void:
     _draw_ground_sprite(16, pos, Vector2(36,36))
