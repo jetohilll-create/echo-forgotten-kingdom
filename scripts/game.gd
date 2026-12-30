@@ -613,9 +613,42 @@ func _draw_ruins() -> void:
     _draw_world_sprite(22, Vector2(540,330), Vector2(150,110))
     _draw_world_sprite(22, Vector2(580,360), Vector2(70,50))
 
-func _draw_path_poly(points: Array, base_color: Color) -> void:
-    # Path geometry is intentionally not procedurally painted. It will be supplied by authored path art.
-    pass
+func _draw_path_poly(points: Array, _base_color: Color) -> void:
+    # Build paths from the authored dirt-ground sprite, never from a flat color polygon.
+    # The polygon only defines where complete 48px sprite cells are placed.
+    if points.size() < 3:
+        return
+    var min_x := INF
+    var min_y := INF
+    var max_x := -INF
+    var max_y := -INF
+    for raw_point in points:
+        var point: Vector2 = raw_point
+        min_x = minf(min_x, point.x)
+        min_y = minf(min_y, point.y)
+        max_x = maxf(max_x, point.x)
+        max_y = maxf(max_y, point.y)
+    var tile_size := 48.0
+    var start_x := int(floor(min_x / tile_size) * tile_size)
+    var start_y := int(floor(min_y / tile_size) * tile_size)
+    for y in range(start_y, int(ceil(max_y)) + 1, 48):
+        for x in range(start_x, int(ceil(max_x)) + 1, 48):
+            var tile_center := Vector2(x + tile_size * 0.5, y + tile_size * 0.5)
+            if _point_in_polygon(tile_center, points):
+                _draw_ground_sprite(8, Vector2(x, y), Vector2(tile_size, tile_size))
+
+func _point_in_polygon(point: Vector2, polygon: Array) -> bool:
+    var inside := false
+    var previous := polygon.size() - 1
+    for current in range(polygon.size()):
+        var a: Vector2 = polygon[current]
+        var b: Vector2 = polygon[previous]
+        if (a.y > point.y) != (b.y > point.y):
+            var crossing_x := (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x
+            if point.x < crossing_x:
+                inside = not inside
+        previous = current
+    return inside
 
 func _draw_stone(pos: Vector2) -> void:
     _draw_ground_sprite(16, pos, Vector2(36,36))
