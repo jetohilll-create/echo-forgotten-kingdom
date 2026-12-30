@@ -1255,6 +1255,16 @@ func _draw_battle(view: Vector2) -> void:
         HORIZONTAL_ALIGNMENT_LEFT,view.x-68,14,Color("#e5d28f"))
     draw_string(ThemeDB.fallback_font,Vector2(34,py+78),battle_log,
         HORIZONTAL_ALIGNMENT_LEFT,view.x-68,13,Color("#e8d8b2"))
+    # Readable compact health bars: dark track + proportional fill.
+    var bar_width := minf(220.0,view.x*0.34)
+    draw_rect(Rect2(34,py+31,bar_width,7),Color("#35443a"))
+    draw_rect(Rect2(34,py+31,bar_width*clampf(float(hp)/float(max_hp),0.0,1.0),7),Color("#83b86a"))
+    draw_rect(Rect2(34,py+55,bar_width,7),Color("#35443a"))
+    draw_rect(Rect2(34,py+55,bar_width*clampf(float(enemy_hp)/float(enemy_max_hp),0.0,1.0),7),Color("#c46a52"))
+    if enemy_charge:
+        var warning_alpha := 0.72 + sin(world_time*10.0)*0.22
+        draw_rect(Rect2(view.x-190,py+12,156,26),Color("#6b342b",warning_alpha))
+        draw_string(ThemeDB.fallback_font,Vector2(view.x-180,py+30),"ОПАСНАЯ АТАКА!",HORIZONTAL_ALIGNMENT_LEFT,148,12,Color("#fff0c4"))
     draw_string(ThemeDB.fallback_font,Vector2(34,py+139),
         "E — Удар   1 — Зелье   2 — Защита   3 — Сильный удар   4 — Шквал",
         HORIZONTAL_ALIGNMENT_LEFT,view.x-68,12,Color("#f4e5bf"))
