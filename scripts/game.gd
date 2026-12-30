@@ -670,8 +670,8 @@ func _draw_laundry(pos: Vector2) -> void:
 func _draw_cart(pos: Vector2) -> void:
     _draw_world_sprite(7, pos, Vector2(96,96))
 
-func _draw_pot(pos: Vector2) -> void:
-    _draw_world_sprite(14, pos, Vector2(48,48))
+func _draw_pot(pos: Vector2, tint: Color = Color.WHITE) -> void:
+    _draw_world_sprite(14, pos, Vector2(48,48), tint)
 
 func _draw_rock_cluster(pos: Vector2, scale: float) -> void:
     _draw_world_sprite(19, pos, Vector2(112,96)*scale)
