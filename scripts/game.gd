@@ -563,11 +563,10 @@ func _draw_people() -> void:
     var list := npcs if zone == "village" else forest_npcs
     for i in range(list.size()):
         var npc: Dictionary = list[i]
-        # Gentle idle motion gives the settlement a little life.
+        # Distinct silhouettes and clothing details make villagers readable at a glance.
         var phase := world_time*1.35 + float(i)*1.7
         var bob := absf(sin(phase*2.0))*1.5
         var p: Vector2 = npc.pos + Vector2(sin(phase)*5.0, cos(phase*0.7)*3.0)
-        draw_rect(Rect2(p+Vector2(5,25),Vector2(22,6)),Color("#26352b",0.38))
         var tint := Color("#5c8275")
         match npc.kind:
             "mayor": tint = Color("#557f76")
@@ -580,14 +579,52 @@ func _draw_people() -> void:
             "guide": tint = Color("#7e8754")
             "scout": tint = Color("#617b58")
             "hermit": tint = Color("#92704e")
-        draw_rect(Rect2(p+Vector2(7,10+bob),Vector2(18,18)),tint.darkened(0.08))
-        draw_rect(Rect2(p+Vector2(9,bob),Vector2(14,14)),Color("#e7bd98"))
-        draw_rect(Rect2(p+Vector2(8,-1+bob),Vector2(16,6)),Color("#543d31"))
-        draw_rect(Rect2(p+Vector2(4,19+bob),Vector2(5,12)),tint.lightened(0.08))
-        draw_rect(Rect2(p+Vector2(23,19+bob),Vector2(5,12)),tint.darkened(0.12))
-        draw_rect(Rect2(p+Vector2(9,27+bob),Vector2(5,6)),Color("#4b3b32"))
-        draw_rect(Rect2(p+Vector2(19,27+bob),Vector2(5,6)),Color("#4b3b32"))
-        draw_string(ThemeDB.fallback_font,p+Vector2(-7,-8),npc.name,HORIZONTAL_ALIGNMENT_LEFT,80,10,Color("#fff1cc"))
+        draw_rect(Rect2(p+Vector2(4,27),Vector2(24,6)),Color("#26352b",0.38))
+        # Legs and boots remain visible below the tunic.
+        draw_rect(Rect2(p+Vector2(9,27+bob),Vector2(7,8)),Color("#514033"))
+        draw_rect(Rect2(p+Vector2(19,27+bob),Vector2(7,8)),Color("#514033"))
+        draw_rect(Rect2(p+Vector2(7,10+bob),Vector2(20,19)),tint.darkened(0.08))
+        draw_rect(Rect2(p+Vector2(9,11+bob),Vector2(16,14)),tint)
+        draw_rect(Rect2(p+Vector2(10,bob),Vector2(14,14)),Color("#e7bd98"))
+        draw_rect(Rect2(p+Vector2(8,-1+bob),Vector2(17,6)),Color("#543d31"))
+        # Job-specific clothing and props.
+        match npc.kind:
+            "mayor":
+                draw_rect(Rect2(p+Vector2(8,15+bob),Vector2(18,4)),Color("#d6bd79"))
+                draw_rect(Rect2(p+Vector2(13,-3+bob),Vector2(8,3)),Color("#d6bd79"))
+            "merchant":
+                draw_rect(Rect2(p+Vector2(7,8+bob),Vector2(21,5)),Color("#c79b57"))
+                draw_rect(Rect2(p+Vector2(23,16+bob),Vector2(8,10)),Color("#684b32"))
+            "eira":
+                draw_rect(Rect2(p+Vector2(7,8+bob),Vector2(4,20)),Color("#d8c6e8"))
+                draw_rect(Rect2(p+Vector2(22,8+bob),Vector2(4,20)),Color("#d8c6e8"))
+                draw_rect(Rect2(p+Vector2(12,-4+bob),Vector2(10,4)),Color("#b9a2d0"))
+            "farmer":
+                draw_rect(Rect2(p+Vector2(7,13+bob),Vector2(21,5)),Color("#d2b77a"))
+                draw_rect(Rect2(p+Vector2(6,-4+bob),Vector2(20,5)),Color("#a77a43"))
+                draw_rect(Rect2(p+Vector2(13,-7+bob),Vector2(8,4)),Color("#a77a43"))
+            "flower":
+                draw_rect(Rect2(p+Vector2(7,9+bob),Vector2(20,4)),Color("#e9c2c0"))
+                draw_rect(Rect2(p+Vector2(12,-4+bob),Vector2(10,4)),Color("#d18a9a"))
+                draw_rect(Rect2(p+Vector2(27,8+bob),Vector2(5,5)),Color("#e7c56e"))
+            "child":
+                draw_rect(Rect2(p+Vector2(11,14+bob),Vector2(12,4)),Color("#e6d18b"))
+                draw_rect(Rect2(p+Vector2(12,-3+bob),Vector2(10,4)),Color("#8b674b"))
+            "guard":
+                draw_rect(Rect2(p+Vector2(7,10+bob),Vector2(21,5)),Color("#9aa9ad"))
+                draw_rect(Rect2(p+Vector2(9,-5+bob),Vector2(16,6)),Color("#647b88"))
+                draw_rect(Rect2(p+Vector2(14,13+bob),Vector2(7,7)),Color("#c3b77f"))
+            "guide", "scout":
+                draw_rect(Rect2(p+Vector2(8,12+bob),Vector2(18,4)),Color("#c5b27a"))
+                draw_rect(Rect2(p+Vector2(23,18+bob),Vector2(5,9)),Color("#6a5137"))
+            "hermit":
+                draw_rect(Rect2(p+Vector2(6,7+bob),Vector2(22,6)),Color("#6b5039"))
+                draw_rect(Rect2(p+Vector2(9,-4+bob),Vector2(18,6)),Color("#806345"))
+        # Tiny eyes and a highlight keep faces readable at the game's scale.
+        draw_rect(Rect2(p+Vector2(13,6+bob),Vector2(2,2)),Color("#49362d"))
+        draw_rect(Rect2(p+Vector2(21,6+bob),Vector2(2,2)),Color("#49362d"))
+        draw_string(ThemeDB.fallback_font,p+Vector2(-7,-10),npc.name,HORIZONTAL_ALIGNMENT_LEFT,80,10,Color("#fff1cc"))
+
 func _draw_arden() -> void:
     var p := player_pos
     draw_rect(Rect2(p+Vector2(7,33),Vector2(20,5)),Color("#26352b"))
