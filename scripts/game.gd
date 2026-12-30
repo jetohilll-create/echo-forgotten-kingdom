@@ -565,7 +565,6 @@ func _draw_people() -> void:
         var npc: Dictionary = list[i]
         # Distinct silhouettes and clothing details make villagers readable at a glance.
         var phase := world_time*1.35 + float(i)*1.7
-        var bob := absf(sin(phase*2.0))*1.5
         var patrol := Vector2.ZERO
         var bob := absf(sin(phase*2.0))*1.5
         match npc.kind:
