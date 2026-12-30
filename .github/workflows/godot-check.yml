@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [ main ]
   push:
-    branches: [ main, master ]
+    branches: [ main ]
 
 permissions:
   contents: read
@@ -19,11 +19,12 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Install virtual display
+      - name: Check preinstalled capture tools
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb ffmpeg
+          set -euo pipefail
+          command -v xvfb-run
+          command -v ffmpeg
 
       - name: Download Godot 4.8
         shell: bash
