@@ -23,6 +23,9 @@ var arden_exp := 0
 var exp_to_next := 30
 var guarding := false
 var enemy_charge := false
+var battle_anim_time := 0.0
+var battle_anim_kind := ""
+var battle_flash := 0.0
 var message := "Ты прибыл в Лунный Ручей. Поговори с Мэрой у колодца."
 var dialog_open := false
 var dialog_text := ""
@@ -60,6 +63,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     world_time += delta
+    battle_anim_time = maxf(0.0, battle_anim_time - delta)
+    battle_flash = maxf(0.0, battle_flash - delta)
     if not in_battle and not dialog_open:
         _move_player(delta)
     queue_redraw()
@@ -251,6 +256,9 @@ func _battle_action(action: String) -> void:
 
     if action != "guard":
         enemy_hp = maxi(0, enemy_hp - damage)
+        battle_anim_kind = action
+        battle_anim_time = 0.42 if action == "hit" else (0.62 if action == "heavy" else 0.9)
+        battle_flash = 0.16
     battle_log = action_text
     if enemy_hp <= 0:
         _win_battle()
@@ -260,6 +268,9 @@ func _battle_action(action: String) -> void:
     var incoming := randi_range(3, 6) + int(enemy_turn / 4)
     var enemy_message := ""
     if enemy_charge:
+        battle_anim_kind = "enemy_blast"
+        battle_anim_time = 0.7
+        battle_flash = 0.22
         incoming = randi_range(8, 11)
         enemy_message = "Слизень выпускает заряженный плевок!"
         enemy_charge = false
@@ -1000,13 +1011,46 @@ func _draw_dialog(view: Vector2) -> void:
 func _draw_battle(view: Vector2) -> void:
     draw_rect(Rect2(0,0,view.x,view.y),Color("#111b1c",0.98))
     draw_rect(Rect2(0,view.y*0.48,view.x,view.y*0.52),Color("#304b3b"))
-    # Arden is shown from behind; the slime faces him.
-    draw_rect(Rect2(view.x*0.34,view.y*0.57,110,22),Color("#202c2a"))
-    draw_rect(Rect2(view.x*0.36,view.y*0.50,76,105),Color("#34485d"))
-    draw_rect(Rect2(view.x*0.39,view.y*0.42,40,50),Color("#d7ad8c"))
-    draw_rect(Rect2(view.x*0.67,view.y*0.53,100,60),Color("#d8cf42"))
-    draw_rect(Rect2(view.x*0.70,view.y*0.49,10,10),Color("#17231e"))
-    draw_rect(Rect2(view.x*0.75,view.y*0.49,10,10),Color("#17231e"))
+    var pulse := sin(world_time * 2.2) * 2.0
+    var arden_x := view.x * 0.36
+    var arden_y := view.y * 0.50
+    var lunge := 0.0
+    if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
+        lunge = 26.0 * (1.0 - battle_anim_time / (0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)))
+    draw_rect(Rect2(arden_x+5-lunge,arden_y+105,82,18),Color("#202c2a"))
+    # Back-view Arden: cloak, shoulders, head, arms and wrapped fists.
+    draw_rect(Rect2(arden_x+8-lunge,arden_y+32,66,74),Color("#26394c"))
+    draw_rect(Rect2(arden_x+15-lunge,arden_y+42,52,54),Color("#3d536b"))
+    draw_rect(Rect2(arden_x+20-lunge,arden_y+5,42,38),Color("#d7ad8c"))
+    draw_rect(Rect2(arden_x+17-lunge,arden_y+2,48,16),Color("#4a352c"))
+    draw_rect(Rect2(arden_x+4-lunge,arden_y+48,18,42),Color("#52627a"))
+    draw_rect(Rect2(arden_x+62-lunge,arden_y+48,18,42),Color("#52627a"))
+    draw_rect(Rect2(arden_x+2-lunge,arden_y+82,20,13),Color("#d8c6a5"))
+    draw_rect(Rect2(arden_x+64-lunge,arden_y+82,20,13),Color("#d8c6a5"))
+    if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
+        var fist_x := arden_x + 80.0 - lunge
+        var fist_y := arden_y + 70.0
+        draw_rect(Rect2(fist_x,fist_y,20,16),Color("#ead6b4"))
+        draw_rect(Rect2(fist_x+3,fist_y+4,15,3),Color("#b28d68"))
+        if battle_anim_kind == "combo":
+            draw_circle(Vector2(view.x*0.61,view.y*0.56),18.0,Color("#f4d36c",0.45))
+            draw_circle(Vector2(view.x*0.64,view.y*0.52),11.0,Color("#fff0b0",0.65))
+    var slime_x := view.x * 0.67
+    var slime_y := view.y * 0.53
+    var slime_scale := 1.0 + pulse * 0.012
+    if enemy_charge:
+        slime_scale += 0.13
+    if battle_anim_time > 0.0 and battle_anim_kind == "enemy_blast":
+        slime_scale += 0.18
+    var slime_size := Vector2(100,60) * slime_scale
+    draw_rect(Rect2(slime_x,slime_y+60-slime_size.y,slime_size.x,slime_size.y),Color("#d8cf42"))
+    draw_rect(Rect2(slime_x+30,slime_y+5,10,10),Color("#17231e"))
+    draw_rect(Rect2(slime_x+68,slime_y+5,10,10),Color("#17231e"))
+    draw_rect(Rect2(slime_x+24,slime_y+30,52,5),Color("#9a8d31"))
+    if battle_flash > 0.0:
+        draw_rect(Rect2(slime_x-8,slime_y-8,116,76),Color("#fff1a8",0.32))
+    if enemy_charge:
+        draw_circle(Vector2(slime_x+50,slime_y-12),8.0+sin(world_time*9.0)*2.0,Color("#f1e68b"))
     var py := view.y - 190.0
     draw_rect(Rect2(18,py,view.x-36,172),Color("#17231e",0.96))
     draw_string(ThemeDB.fallback_font,Vector2(34,py+25),
