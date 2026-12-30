@@ -2,6 +2,7 @@ extends Node2D
 
 const ARDEN_WALK_TEXTURES := [preload("res://assets/arden_walk_1.svg"), preload("res://assets/arden_walk_2.svg"), preload("res://assets/arden_walk_3.svg"), preload("res://assets/arden_walk_4.svg")]
 const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
+const GRASS_TILE_TEXTURE := preload("res://assets/grass_tile_prepared.png")
 const EXTRACTED_WORLD_SPRITES := preload("res://assets/world_sprites.png")
 const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
 const WORLD_OBJECT_ATLAS := preload("res://assets/world_object_sprite_atlas.svg")
@@ -486,30 +487,15 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # Cover the world with the prepared 128x128 grass tiles at their native scale.
-    # The base grass tile is varied with the three authored variants to avoid a stretched
-    # single-sprite background and an obvious checkerboard pattern.
+    # Repeat the prepared 32x32 grass tile at native size across the full world.
     var world_tiles := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
     var world_size := Vector2(world_tiles * TILE)
-    const GRASS_TILE_SIZE := 128
+    const GRASS_TILE_SIZE := 32
     for y in range(0, int(world_size.y), GRASS_TILE_SIZE):
         for x in range(0, int(world_size.x), GRASS_TILE_SIZE):
-            var gx := int(x / GRASS_TILE_SIZE)
-            var gy := int(y / GRASS_TILE_SIZE)
-            var pattern := posmod(gx * 7 + gy * 11 + gx * gy * 3, 23)
-            var grass_cell := 0
-            if pattern == 4 or pattern == 15:
-                grass_cell = 1
-            elif pattern == 9:
-                grass_cell = 2
-            elif pattern == 19:
-                grass_cell = 3
-            var source := Rect2(grass_cell * GRASS_TILE_SIZE, 0, GRASS_TILE_SIZE, GRASS_TILE_SIZE)
-            draw_texture_rect_region(
-                GROUND_SPRITE_ATLAS,
+            draw_texture_rect(
+                GRASS_TILE_TEXTURE,
                 Rect2(Vector2(x, y), Vector2(GRASS_TILE_SIZE, GRASS_TILE_SIZE)),
-                source,
-                Color.WHITE,
                 false
             )
 
