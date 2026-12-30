@@ -474,8 +474,14 @@ func _draw_path_poly(points: Array, color: Color) -> void:
         draw_line(a,b,color.darkened(0.12),3.0)
 
 func _draw_stone(pos: Vector2) -> void:
-    draw_rect(Rect2(pos,Vector2(22,12)),Color("#9a907d"))
-    draw_rect(Rect2(pos+Vector2(3,2),Vector2(15,6)),Color("#b8aa91"))
+    # Small irregular pixel stones with a dark contact shadow and chipped highlights.
+    draw_rect(Rect2(pos+Vector2(2,10),Vector2(21,5)),Color(0.12,0.16,0.12,0.22))
+    draw_rect(Rect2(pos+Vector2(1,4),Vector2(19,9)),Color("#686c60"))
+    draw_rect(Rect2(pos+Vector2(4,1),Vector2(15,10)),Color("#9a907d"))
+    draw_rect(Rect2(pos+Vector2(7,2),Vector2(9,4)),Color("#c1b59a"))
+    draw_rect(Rect2(pos+Vector2(3,7),Vector2(5,3)),Color("#7f8071"))
+    draw_rect(Rect2(pos+Vector2(17,5),Vector2(3,4)),Color("#77796d"))
+    draw_rect(Rect2(pos+Vector2(10,9),Vector2(6,2)),Color("#77796d"))
 
 func _draw_lamp(pos: Vector2) -> void:
     draw_rect(Rect2(pos+Vector2(10,12),Vector2(5,38)),Color("#59402d"))
@@ -558,10 +564,17 @@ func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
     ]),color)
 
 func _draw_fallen_log(pos: Vector2, width: float) -> void:
-    draw_rect(Rect2(pos,Vector2(width,13)),Color("#68472f"))
-    draw_rect(Rect2(pos+Vector2(5,-3),Vector2(width-10,5)),Color("#98704a"))
-    draw_rect(Rect2(pos+Vector2(2,3),Vector2(9,7)),Color("#b18a5c"))
-    draw_rect(Rect2(pos+Vector2(width-11,3),Vector2(9,7)),Color("#b18a5c"))
+    # Broken bark silhouette, cut ends and moss pixels.
+    draw_rect(Rect2(pos+Vector2(4,12),Vector2(width-2,5)),Color(0.08,0.12,0.08,0.25))
+    draw_rect(Rect2(pos+Vector2(2,3),Vector2(width-4,13)),Color("#493526"))
+    draw_rect(Rect2(pos+Vector2(7,0),Vector2(width-14,13)),Color("#765238"))
+    draw_rect(Rect2(pos+Vector2(11,2),Vector2(width-22,4)),Color("#98704a"))
+    draw_rect(Rect2(pos+Vector2(3,5),Vector2(8,9)),Color("#b18a5c"))
+    draw_rect(Rect2(pos+Vector2(width-11,5),Vector2(8,9)),Color("#b18a5c"))
+    draw_rect(Rect2(pos+Vector2(22,8),Vector2(19,2)),Color("#5c7544"))
+    draw_rect(Rect2(pos+Vector2(width*0.58,1),Vector2(13,3)),Color("#66834a"))
+    for mark in [Vector2(35,5),Vector2(width*0.72,7)]:
+        draw_rect(Rect2(pos+mark,Vector2(8,2)),Color("#563b2b"))
 
 func _draw_notice_board(pos: Vector2) -> void:
     draw_rect(Rect2(pos+Vector2(0,7),Vector2(5,58)),Color("#60432e"))
@@ -591,7 +604,7 @@ func _draw_flowers(pos: Vector2) -> void:
     # Small readable flower clump: stems, leaves and varied blossoms.
     for i in range(5):
         var p := pos + Vector2((i%3)*9,(i/3)*10)
-        var petal := [Color("#e7c56e"),Color("#d77b79"),Color("#a9c5d0"),Color("#d8c4e7"),Color("#f0d7a1")][i]
+        var petal: Color = [Color("#e7c56e"),Color("#d77b79"),Color("#a9c5d0"),Color("#d8c4e7"),Color("#f0d7a1")][i]
         draw_line(p+Vector2(3,7),p+Vector2(3,14),Color("#547d49"),2.0)
         draw_rect(Rect2(p+Vector2(-2,10),Vector2(5,2)),Color("#719652"))
         draw_rect(Rect2(p+Vector2(1,1),Vector2(5,5)),petal)
