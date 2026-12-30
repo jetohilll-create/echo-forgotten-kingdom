@@ -690,10 +690,8 @@ func _draw_fence_rect(area: Rect2) -> void:
 
 func _draw_woodpile(pos: Vector2) -> void:
     for i in range(5):
-        draw_rect(Rect2(pos+Vector2(i*11,0),Vector2(9,25)),Color("#805438"))
-        draw_rect(Rect2(pos+Vector2(i*11,0),Vector2(9,3)),Color("#b18454"))
-    draw_rect(Rect2(pos+Vector2(4,27),Vector2(52,4)),Color("#5a3e2d"))
-
+        _draw_env_cell(Vector2i(0,1), pos + Vector2(i*11,0), Vector2(12,28))
+    _draw_env_cell(Vector2i(3,1), pos + Vector2(0,25), Vector2(58,8))
 func _draw_laundry(pos: Vector2) -> void:
     draw_rect(Rect2(pos,Vector2(4,42)),Color("#674a32"))
     draw_rect(Rect2(pos+Vector2(125,0),Vector2(4,42)),Color("#674a32"))
@@ -746,28 +744,12 @@ func _draw_moss_patch(pos: Vector2, scale: float) -> void:
         draw_rect(Rect2(pos+Vector2(x+10,16)*s,Vector2(4,3)*s),Color("#a3b96a"))
 
 func _draw_fern(pos: Vector2) -> void:
-    # Fan-shaped fern leaves with alternating greens and a visible central stem.
-    draw_rect(Rect2(pos+Vector2(10,22),Vector2(28,5)),Color(0.08,0.12,0.08,0.20))
-    draw_line(pos+Vector2(23,25),pos+Vector2(23,3),Color("#557b45"),3.0)
-    for i in range(4):
-        var y := 20.0-float(i)*5.0
-        draw_line(pos+Vector2(23,y),pos+Vector2(7,y-7),Color("#477b49"),3.0)
-        draw_line(pos+Vector2(23,y),pos+Vector2(39,y-7),Color("#56894c"),3.0)
-        draw_rect(Rect2(pos+Vector2(6,y-9),Vector2(7,3)),Color("#83a95d"))
-        draw_rect(Rect2(pos+Vector2(34,y-9),Vector2(7,3)),Color("#719d54"))
-    draw_rect(Rect2(pos+Vector2(20,1),Vector2(6,5)),Color("#a3b96a"))
-
+    # Ferns are sampled from the environment atlas to keep their pixel edges crisp.
+    _draw_env_cell(Vector2i(1,7), pos, Vector2(48,48))
 func _draw_mushrooms(pos: Vector2) -> void:
-    # Tiny mushroom groups add scale and warm accents to shaded clearings.
-    draw_rect(Rect2(pos+Vector2(2,20),Vector2(42,5)),Color(0.08,0.12,0.08,0.18))
-    draw_rect(Rect2(pos+Vector2(11,10),Vector2(5,12)),Color("#e4d7b4"))
-    draw_rect(Rect2(pos+Vector2(7,6),Vector2(13,6)),Color("#b85e54"))
-    draw_rect(Rect2(pos+Vector2(9,4),Vector2(9,3)),Color("#d77b70"))
-    draw_rect(Rect2(pos+Vector2(29,14),Vector2(4,8)),Color("#e4d7b4"))
-    draw_rect(Rect2(pos+Vector2(25,11),Vector2(12,5)),Color("#d5b66e"))
-    draw_rect(Rect2(pos+Vector2(28,10),Vector2(6,2)),Color("#f0d48a"))
-    draw_rect(Rect2(pos+Vector2(11,7),Vector2(3,2)),Color("#f0d48a"))
-
+    # Two mushroom variants share the same native 16px atlas scale.
+    _draw_env_cell(Vector2i(2,7), pos, Vector2(32,32))
+    _draw_env_cell(Vector2i(3,7), pos + Vector2(20,8), Vector2(32,32))
 func _draw_roots(pos: Vector2, width: float) -> void:
     # Exposed roots radiate from a trunk base without blocking the path silhouette.
     draw_rect(Rect2(pos+Vector2(8,18),Vector2(width-8,5)),Color("#493526"))
@@ -805,18 +787,11 @@ func _draw_bridge(pos: Vector2, width: float) -> void:
     _draw_env_cell(Vector2i(0,3), pos, Vector2(width,32))
 
 func _draw_fallen_log(pos: Vector2, width: float) -> void:
-    # Broken bark silhouette, cut ends and moss pixels.
-    draw_rect(Rect2(pos+Vector2(4,12),Vector2(width-2,5)),Color(0.08,0.12,0.08,0.25))
-    draw_rect(Rect2(pos+Vector2(2,3),Vector2(width-4,13)),Color("#493526"))
-    draw_rect(Rect2(pos+Vector2(7,0),Vector2(width-14,13)),Color("#765238"))
-    draw_rect(Rect2(pos+Vector2(11,2),Vector2(width-22,4)),Color("#98704a"))
-    draw_rect(Rect2(pos+Vector2(3,5),Vector2(8,9)),Color("#b18a5c"))
-    draw_rect(Rect2(pos+Vector2(width-11,5),Vector2(8,9)),Color("#b18a5c"))
-    draw_rect(Rect2(pos+Vector2(22,8),Vector2(19,2)),Color("#5c7544"))
-    draw_rect(Rect2(pos+Vector2(width*0.58,1),Vector2(13,3)),Color("#66834a"))
-    for mark in [Vector2(35,5),Vector2(width*0.72,7)]:
-        draw_rect(Rect2(pos+mark,Vector2(8,2)),Color("#563b2b"))
-
+    # Bark and cut ends use the wooden plank atlas tile, not flat placeholder rectangles.
+    _draw_env_cell(Vector2i(3,1), pos, Vector2(width,24))
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(0,2), Vector2(12,20))
+    _draw_env_cell(Vector2i(0,1), pos + Vector2(width-12,2), Vector2(12,20))
+    _draw_env_cell(Vector2i(0,7), pos + Vector2(width*0.42,-5), Vector2(24,14))
 func _draw_notice_board(pos: Vector2) -> void:
     draw_rect(Rect2(pos+Vector2(0,7),Vector2(5,58)),Color("#60432e"))
     draw_rect(Rect2(pos+Vector2(48,7),Vector2(5,58)),Color("#60432e"))
