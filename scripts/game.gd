@@ -246,14 +246,29 @@ func _draw() -> void:
 
 func _draw_ground() -> void:
     var size := WORLD_SIZE if zone == "village" else FOREST_SIZE
+    var base := Color("#78995c") if zone == "village" else Color("#496f4d")
     for y in range(size.y):
         for x in range(size.x):
-            var p := Vector2(x*TILE, y*TILE)
-            var c := Color("#71945a") if zone == "village" else Color("#426b48")
-            if (x*7+y*11)%9 == 0: c = c.darkened(0.07)
-            draw_rect(Rect2(p, Vector2(TILE,TILE)), c)
-            if (x*13+y*5)%17 == 0:
-                draw_rect(Rect2(p+Vector2(8,9),Vector2(3,3)),Color("#a6b86a"))
+            var p := Vector2(x*TILE,y*TILE)
+            var h := (x*37+y*71+x*y*3)%19
+            var c := base
+            if h == 0: c = base.lightened(0.055)
+            elif h == 1: c = base.darkened(0.045)
+            draw_rect(Rect2(p,Vector2(TILE,TILE)),c)
+            if h in [2,7,13]:
+                draw_rect(Rect2(p+Vector2(7+(x%3)*4,8+(y%3)*3),Vector2(3,2)),Color("#a8b879",0.75))
+            elif h == 5:
+                draw_rect(Rect2(p+Vector2(21,19),Vector2(4,3)),Color("#526f49",0.8))
+            elif h == 11:
+                draw_rect(Rect2(p+Vector2(12,24),Vector2(2,4)),Color("#9aab69",0.8))
+    # Sparse grass tufts add texture without obscuring paths.
+    for y in range(1,size.y-1):
+        for x in range(1,size.x-1):
+            if (x*17+y*29)%31 == 0:
+                var p := Vector2(x*TILE+16,y*TILE+20)
+                draw_line(p,p+Vector2(-3,-6),Color("#a6bd72"),2.0)
+                draw_line(p,p+Vector2(2,-7),Color("#b7c77b"),2.0)
+                draw_line(p,p+Vector2(5,-4),Color("#91aa65"),2.0)
 
 func _draw_village() -> void:
     # Main village plan: connected lanes, a central square and small residential yards.
