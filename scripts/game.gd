@@ -24,6 +24,8 @@ var enemy_damage_min := 3
 var enemy_damage_max := 6
 var enemy_charge_min := 8
 var enemy_charge_max := 11
+var enemy_gold_reward := 8
+var enemy_exp_reward := 18
 var enemy_turn := 0
 var arden_level := 1
 var arden_exp := 0
@@ -228,6 +230,8 @@ func _start_battle() -> void:
         enemy_damage_max = 6
         enemy_charge_min = 8
         enemy_charge_max = 11
+        enemy_gold_reward = 8
+        enemy_exp_reward = 18
         battle_log = "Лесной слизень выпрыгивает из травы! Твой ход."
     else:
         var encounter := randi_range(0, 1)
@@ -239,6 +243,8 @@ func _start_battle() -> void:
             enemy_damage_max = 7
             enemy_charge_min = 9
             enemy_charge_max = 12
+            enemy_gold_reward = 12
+            enemy_exp_reward = 25
             battle_log = "Из-под корней выбирается мшистый жук! Твой ход."
         else:
             enemy_kind = "wisp"
@@ -248,6 +254,8 @@ func _start_battle() -> void:
             enemy_damage_max = 8
             enemy_charge_min = 10
             enemy_charge_max = 13
+            enemy_gold_reward = 10
+            enemy_exp_reward = 22
             battle_log = "Между деревьями вспыхивает терновый огонёк! Твой ход."
     enemy_hp = enemy_max_hp
 
@@ -336,8 +344,8 @@ func _win_battle() -> void:
     in_battle = false
     guarding = false
     quest_stage = maxi(quest_stage, 2)
-    gold += 8
-    arden_exp += 18
+    gold += enemy_gold_reward
+    arden_exp += enemy_exp_reward
     var level_messages: Array[String] = []
     while arden_exp >= exp_to_next:
         arden_exp -= exp_to_next
@@ -348,7 +356,7 @@ func _win_battle() -> void:
         spirit = mini(10, spirit + 2)
         level_messages.append("Уровень %d!" % arden_level)
     var level_message := " " + " ".join(level_messages) if not level_messages.is_empty() else ""
-    message = "Слизень побеждён! +8 золота, +18 опыта.%s Вернись к Мэре." % level_message
+    message = "%s побеждён! +%d золота, +%d опыта.%s Вернись к Мэре." % [enemy_name,enemy_gold_reward,enemy_exp_reward,level_message]
 
 func _draw() -> void:
     var view := get_viewport_rect().size
