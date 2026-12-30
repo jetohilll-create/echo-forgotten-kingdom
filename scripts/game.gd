@@ -524,8 +524,8 @@ func _draw_village() -> void:
     _draw_lamp(Vector2(360,555))
 
     # Trees frame the settlement while leaving roads and house fronts open.
-    for p in [Vector2(190,12),Vector2(760,80),Vector2(1160,100),
-        Vector2(1180,800),Vector2(35,850),Vector2(900,820),Vector2(270,760)]:
+    for p in [Vector2(150,170),Vector2(760,145),Vector2(1135,150),
+        Vector2(1135,700),Vector2(95,720),Vector2(850,735),Vector2(285,690)]:
         _draw_tree(p,false)
     for p in [Vector2(250,360),Vector2(380,350),Vector2(900,320),
         Vector2(1080,760),Vector2(610,205),Vector2(970,540),Vector2(180,580)]:
