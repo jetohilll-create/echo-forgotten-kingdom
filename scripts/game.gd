@@ -274,6 +274,9 @@ func _talk(npc: Dictionary) -> void:
 
 func _start_battle() -> void:
     in_battle = true
+    battle_idle_time = 0.0
+    battle_anim_time = 0.0
+    battle_anim_kind = ""
     enemy_turn = 0
     guarding = false
     enemy_charge = false
