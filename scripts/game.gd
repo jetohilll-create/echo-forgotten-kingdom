@@ -612,8 +612,7 @@ func _draw_ruins() -> void:
     _draw_world_sprite(22, Vector2(580,360), Vector2(70,50))
 
 func _draw_path_poly(points: Array, base_color: Color) -> void:
-    # Stamp road sprites only where the tile center is inside the road polygon.
-    # This preserves bends and junctions instead of filling the polygon's whole bounding box.
+    # Road is assembled only from prepared path sprites, never drawn as a polygon.
     var min_x := INF
     var min_y := INF
     var max_x := -INF
@@ -629,7 +628,7 @@ func _draw_path_poly(points: Array, base_color: Color) -> void:
         while x < max_x:
             var center := Vector2(x + TILE * 0.5, y + TILE * 0.5)
             if Geometry2D.is_point_in_polygon(center, points):
-                _draw_env_cell(Vector2i(2,0), Vector2(x,y), Vector2(TILE,TILE), base_color)
+                _draw_env_cell(Vector2i(0,1), Vector2(x,y), Vector2(TILE,TILE))
             x += TILE
         y += TILE
 
@@ -698,9 +697,7 @@ func _draw_pond(pos: Vector2, size: Vector2) -> void:
     var rows := maxi(1, int(ceil(size.y * 2.0 / tile_size)))
     for y in range(rows):
         for x in range(cols):
-            var cell := Vector2i(0,2)
-            if x % 2 == 0: cell.x = 0
-            else: cell.x = 1
+            var cell := Vector2i(x % 2,3)
             _draw_env_cell(cell, pos + Vector2(x * tile_size, y * tile_size), Vector2(tile_size,tile_size))
 
 func _draw_ellipse(center: Vector2, size: Vector2, color: Color) -> void:
