@@ -5,6 +5,7 @@ const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
 const FOREST_SIZE := Vector2i(60, 45)
 const RUINS_SIZE := Vector2i(38, 28)
+const ARDEN_BATTLE_TEXTURE := preload("res://assets/arden_battle.svg")
 
 var zone := "village"
 var player_pos := Vector2(9 * TILE, 10 * TILE)
@@ -1143,16 +1144,9 @@ func _draw_battle(view: Vector2) -> void:
     var lunge := 0.0
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         lunge = 26.0 * (1.0 - battle_anim_time / (0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)))
-    draw_rect(Rect2(arden_x+5-lunge,arden_y+105,82,18),Color("#202c2a"))
-    # Back-view Arden: cloak, shoulders, head, arms and wrapped fists.
-    draw_rect(Rect2(arden_x+8-lunge,arden_y+32,66,74),Color("#26394c"))
-    draw_rect(Rect2(arden_x+15-lunge,arden_y+42,52,54),Color("#3d536b"))
-    draw_rect(Rect2(arden_x+20-lunge,arden_y+5,42,38),Color("#d7ad8c"))
-    draw_rect(Rect2(arden_x+17-lunge,arden_y+2,48,16),Color("#4a352c"))
-    draw_rect(Rect2(arden_x+4-lunge,arden_y+48,18,42),Color("#52627a"))
-    draw_rect(Rect2(arden_x+62-lunge,arden_y+48,18,42),Color("#52627a"))
-    draw_rect(Rect2(arden_x+2-lunge,arden_y+82,20,13),Color("#d8c6a5"))
-    draw_rect(Rect2(arden_x+64-lunge,arden_y+82,20,13),Color("#d8c6a5"))
+    draw_ellipse(Vector2(arden_x+44-lunge,arden_y+108),Vector2(82,17),Color("#202c2a",0.58))
+    # Pixel-art back-view Arden sprite; fixed dimensions keep the silhouette stable during attacks.
+    draw_texture_rect(ARDEN_BATTLE_TEXTURE,Rect2(arden_x-lunge,arden_y,88,112),false)
     if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
         var fist_x := arden_x + 80.0 - lunge
         var fist_y := arden_y + 70.0
