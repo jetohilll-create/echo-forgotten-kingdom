@@ -374,14 +374,14 @@ func _battle_action(action: String) -> void:
         battle_anim_time = 0.7
         battle_flash = 0.22
         incoming = randi_range(enemy_charge_min, enemy_charge_max)
-        enemy_message = "Жук бросается всем телом!" if enemy_kind == "beetle" else ("Огонёк выпускает терновый импульс!" if enemy_kind == "wisp" else "Слизень выпускает заряженный плевок!")
+        enemy_message = "Страж обрушивает каменный кулак!" if enemy_kind == "guardian" else ("Жук бросается всем телом!" if enemy_kind == "beetle" else ("Огонёк выпускает терновый импульс!" if enemy_kind == "wisp" else "Слизень выпускает заряженный плевок!"))
         enemy_charge = false
     elif enemy_turn % enemy_charge_interval == 0:
         enemy_charge = true
-        enemy_message = "Жук пригибается и готовится к рывку!" if enemy_kind == "beetle" else ("Огонёк мерцает, собирая энергию!" if enemy_kind == "wisp" else "Слизень раздувается и готовит сильную атаку!")
+        enemy_message = "Страж собирает силу в каменной печати!" if enemy_kind == "guardian" else ("Жук пригибается и готовится к рывку!" if enemy_kind == "beetle" else ("Огонёк мерцает, собирая энергию!" if enemy_kind == "wisp" else "Слизень раздувается и готовит сильную атаку!"))
         incoming = 0
     else:
-        enemy_message = "Жук щёлкает хитиновыми лапами!" if enemy_kind == "beetle" else ("Огонёк жалит вспышкой!" if enemy_kind == "wisp" else "Слизень атакует.")
+        enemy_message = "Страж наносит тяжёлый удар!" if enemy_kind == "guardian" else ("Жук щёлкает хитиновыми лапами!" if enemy_kind == "beetle" else ("Огонёк жалит вспышкой!" if enemy_kind == "wisp" else "Слизень атакует."))
     if guarding and incoming > 0:
         incoming = maxi(1, int(ceil(float(incoming) * 0.35)))
         battle_log += "\nЗащита снизила урон до %d. %s" % [incoming, enemy_message]
