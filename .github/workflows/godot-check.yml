@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb
+          sudo apt-get install -y xvfb ffmpeg
 
       - name: Download Godot 4.8
         shell: bash
@@ -62,6 +62,13 @@ jobs:
           timeout 45s xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 "$GODOT_BIN" --path . --script res://scripts/ci_capture.gd 2>&1 | tee artifacts/screenshot.log
           test -s artifacts/gameplay.png
           file artifacts/gameplay.png
+
+      - name: Encode battle showcase video
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -y -framerate 24 -i artifacts/battle_video_frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart artifacts/arden-vs-guardian.mp4
+          test -s artifacts/arden-vs-guardian.mp4
 
       - name: Upload validation logs and screenshot
         if: always()
