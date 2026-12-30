@@ -426,17 +426,28 @@ func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     draw_rect(Rect2(pos+Vector2(43,81),Vector2(34,5)),Color("#b99a70"))
     draw_rect(Rect2(pos+Vector2(20,50),Vector2(17,4)),Color("#5c854e"))
 func _draw_tree(pos: Vector2, dark: bool) -> void:
-    # Pixel-art tree with trunk, canopy shadow and several foliage clusters.
+    # Layered canopy, visible branches and pixel highlights make each tree read as a solid object.
     var green := Color("#3e6848") if dark else Color("#477b4b")
+    var shade := green.darkened(0.22)
     draw_rect(Rect2(pos+Vector2(43,65),Vector2(34,66)),Color("#67472f"))
+    draw_rect(Rect2(pos+Vector2(49,72),Vector2(8,52)),Color("#8b6340"))
     draw_rect(Rect2(pos+Vector2(34,92),Vector2(52,12)),Color("#795437"))
     draw_rect(Rect2(pos+Vector2(2,34),Vector2(120,72)),Color(0.08,0.12,0.08,0.20))
-    draw_rect(Rect2(pos+Vector2(8,12),Vector2(116,78)),green)
+    draw_rect(Rect2(pos+Vector2(8,12),Vector2(116,78)),shade)
+    draw_rect(Rect2(pos+Vector2(8,12),Vector2(116,64)),green)
     draw_rect(Rect2(pos+Vector2(26,0),Vector2(82,65)),green.lightened(0.12))
     draw_rect(Rect2(pos+Vector2(42,14),Vector2(44,32)),green.lightened(0.2))
     draw_rect(Rect2(pos+Vector2(10,48),Vector2(22,20)),green.lightened(0.08))
-    draw_rect(Rect2(pos+Vector2(94,42),Vector2(22,22)),green.darkened(0.12))
-    draw_rect(Rect2(pos+Vector2(55,7),Vector2(13,7)),green.lightened(0.28))
+    draw_rect(Rect2(pos+Vector2(94,42),Vector2(22,22)),shade)
+    # Chunky leaf clusters and dappled light, kept inside the canopy silhouette.
+    for leaf in [Vector2(17,25),Vector2(34,8),Vector2(65,7),Vector2(88,19),
+        Vector2(18,55),Vector2(44,42),Vector2(76,48),Vector2(96,61)]:
+        draw_rect(Rect2(pos+leaf,Vector2(13,9)),green.lightened(0.10))
+    for glint in [Vector2(29,31),Vector2(58,22),Vector2(83,35),Vector2(42,61)]:
+        draw_rect(Rect2(pos+glint,Vector2(5,4)),green.lightened(0.30))
+    # A few dark leaf notches add depth without noisy outlines.
+    draw_rect(Rect2(pos+Vector2(12,72),Vector2(12,7)),shade)
+    draw_rect(Rect2(pos+Vector2(103,72),Vector2(12,7)),shade)
 
 func _draw_path_poly(points: Array, color: Color) -> void:
     draw_colored_polygon(PackedVector2Array(points),color)
