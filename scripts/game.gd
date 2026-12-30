@@ -1119,7 +1119,15 @@ func _draw_battle(view: Vector2) -> void:
     if battle_flash > 0.0:
         draw_rect(Rect2(slime_x-8,slime_y-8,116,76),Color("#fff1a8",0.32))
     if enemy_charge:
-        draw_circle(Vector2(slime_x+50,slime_y-12),8.0+sin(world_time*9.0)*2.0,Color("#f1e68b"))
+        var charge_pulse := 8.0 + sin(world_time*9.0)*2.0
+        if enemy_kind == "beetle":
+            draw_arc(Vector2(slime_x+50,slime_y+27),35.0+charge_pulse,0.0,TAU,24,Color("#b8d47a"),3.0)
+            draw_rect(Rect2(slime_x+42,slime_y-15,16,7),Color("#e2d99a"))
+        elif enemy_kind == "wisp":
+            draw_circle(Vector2(slime_x+50,slime_y+25),charge_pulse+9.0,Color("#d6a5ed",0.48))
+            draw_circle(Vector2(slime_x+50,slime_y+25),charge_pulse,Color("#f5d7ff",0.75))
+        else:
+            draw_circle(Vector2(slime_x+50,slime_y-12),charge_pulse,Color("#f1e68b"))
     var py := view.y - 190.0
     draw_rect(Rect2(18,py,view.x-36,172),Color("#17231e",0.96))
     draw_string(ThemeDB.fallback_font,Vector2(34,py+25),
