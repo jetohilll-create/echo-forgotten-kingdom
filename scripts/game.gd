@@ -486,9 +486,32 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # One authored ground image fills the region; no checkerboard stamping or repeated tiles.
-    var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
-    draw_texture_rect_region(GROUND_SPRITE_ATLAS, Rect2(Vector2.ZERO, Vector2(size * TILE)), Rect2(0, 0, 128, 128), Color.WHITE, false)
+    # Cover the world with the prepared 128x128 grass tiles at their native scale.
+    # The base grass tile is varied with the three authored variants to avoid a stretched
+    # single-sprite background and an obvious checkerboard pattern.
+    var world_tiles := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
+    var world_size := Vector2(world_tiles * TILE)
+    const GRASS_TILE_SIZE := 128
+    for y in range(0, int(world_size.y), GRASS_TILE_SIZE):
+        for x in range(0, int(world_size.x), GRASS_TILE_SIZE):
+            var gx := int(x / GRASS_TILE_SIZE)
+            var gy := int(y / GRASS_TILE_SIZE)
+            var pattern := posmod(gx * 7 + gy * 11 + gx * gy * 3, 23)
+            var grass_cell := 0
+            if pattern == 4 or pattern == 15:
+                grass_cell = 1
+            elif pattern == 9:
+                grass_cell = 2
+            elif pattern == 19:
+                grass_cell = 3
+            var source := Rect2(grass_cell * GRASS_TILE_SIZE, 0, GRASS_TILE_SIZE, GRASS_TILE_SIZE)
+            draw_texture_rect_region(
+                GROUND_SPRITE_ATLAS,
+                Rect2(Vector2(x, y), Vector2(GRASS_TILE_SIZE, GRASS_TILE_SIZE)),
+                source,
+                Color.WHITE,
+                false
+            )
 
 func _draw_village() -> void:
     # A smaller, legible village plan: narrow lanes, compact square and yards.
