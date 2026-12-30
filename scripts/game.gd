@@ -1,6 +1,12 @@
 extends Node2D
 
 const ARDEN_OVERWORLD_TEXTURE := preload("res://assets/arden_overworld.svg")
+const ARDEN_WALK_TEXTURES := [
+    preload("res://assets/arden_walk_1.svg"),
+    preload("res://assets/arden_walk_2.svg"),
+    preload("res://assets/arden_walk_3.svg"),
+    preload("res://assets/arden_walk_4.svg")
+]
 const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
@@ -55,6 +61,7 @@ var dialog_open := false
 var dialog_text := ""
 var nearby_npc := ""
 var world_time := 0.0
+var player_moving := false
 var battle_log := "Лесной слизень преграждает путь."
 
 # Android touch controls: left virtual stick + right action buttons.
@@ -98,6 +105,7 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _move_player(delta: float) -> void:
+    player_moving = false
     var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
     if direction == Vector2.ZERO:
         direction = Vector2(
@@ -111,6 +119,7 @@ func _move_player(delta: float) -> void:
         var candidate := player_pos + direction * PLAYER_SPEED * delta
         if not _blocked(candidate):
             player_pos = candidate
+            player_moving = true
     if zone == "forest":
         var encounter_distance := player_pos.distance_to(Vector2(20*TILE, 6*TILE))
         if encounter_distance > 88.0:
@@ -1110,10 +1119,14 @@ func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, reside
     return candidate
 
 func _draw_arden() -> void:
-    # Green-cloaked Arden sprite, anchored to the same 32px world tile.
-    # The source canvas is fixed at 48x64 so the silhouette never changes size.
+    # Four-step walk cycle: opposite arm/leg phases, fixed 48x64 canvas.
+    # The animation advances only while movement succeeds; idle uses the neutral pose.
     var p := player_pos
-    draw_texture_rect(ARDEN_OVERWORLD_TEXTURE, Rect2(p + Vector2(-8, -29), Vector2(48, 64)), false)
+    var sprite: Texture2D = ARDEN_OVERWORLD_TEXTURE
+    if player_moving:
+        var frame := int(floor(world_time * 8.0)) % ARDEN_WALK_TEXTURES.size()
+        sprite = ARDEN_WALK_TEXTURES[frame]
+    draw_texture_rect(sprite, Rect2(p + Vector2(-8, -29), Vector2(48, 64)), false)
 
 func _draw_hud(view: Vector2) -> void:
     draw_rect(Rect2(12,12,300,76),Color("#17231e",0.88))
