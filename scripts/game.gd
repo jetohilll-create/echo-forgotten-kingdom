@@ -566,7 +566,28 @@ func _draw_people() -> void:
         # Distinct silhouettes and clothing details make villagers readable at a glance.
         var phase := world_time*1.35 + float(i)*1.7
         var bob := absf(sin(phase*2.0))*1.5
-        var p: Vector2 = npc.pos + Vector2(sin(phase)*5.0, cos(phase*0.7)*3.0)
+        var patrol := Vector2.ZERO
+        var bob := absf(sin(phase*2.0))*1.5
+        match npc.kind:
+            "merchant":
+                patrol = Vector2(sin(phase*0.42)*18.0, cos(phase*0.42)*3.0)
+            "guard":
+                patrol = Vector2(0.0, sin(phase*0.55)*13.0)
+            "farmer":
+                patrol = Vector2(sin(phase*0.32)*11.0, absf(sin(phase*1.7))*2.0)
+                bob += absf(sin(phase*1.7))*2.0
+            "child":
+                patrol = Vector2(sin(phase*0.7)*24.0, cos(phase*0.9)*11.0)
+                bob += absf(sin(phase*2.8))*2.0
+            "flower":
+                patrol = Vector2(sin(phase*0.5)*12.0, cos(phase*0.6)*8.0)
+            "eira":
+                patrol = Vector2(sin(phase*0.28)*9.0, cos(phase*0.38)*5.0)
+            "guide", "scout":
+                patrol = Vector2(sin(phase*0.38)*17.0, cos(phase*0.3)*7.0)
+            "hermit":
+                patrol = Vector2(sin(phase*0.2)*5.0, cos(phase*0.25)*3.0)
+        var p: Vector2 = npc.pos + patrol
         var tint := Color("#5c8275")
         match npc.kind:
             "mayor": tint = Color("#557f76")
