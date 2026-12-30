@@ -4,6 +4,7 @@ const TILE := 32
 const PLAYER_SPEED := 155.0
 const WORLD_SIZE := Vector2i(40, 30)
 const FOREST_SIZE := Vector2i(60, 45)
+const RUINS_SIZE := Vector2i(38, 28)
 
 var zone := "village"
 var player_pos := Vector2(9 * TILE, 10 * TILE)
@@ -67,6 +68,7 @@ var forest_npcs := [
     {"name":"Тарен", "kind":"scout", "pos":Vector2(1370,790)},
     {"name":"Сава", "kind":"hermit", "pos":Vector2(730,930)}
 ]
+var ruins_npcs := [{"name":"Эхо Стража", "kind":"guardian", "pos":Vector2(600,390)}]
 
 func _ready() -> void:
     get_window().title = "Эхо Забытого Королевства — Godot"
@@ -186,7 +188,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
                 battle_log = "Отступить сейчас нельзя. Выбери действие."
 
 func _interact() -> void:
-    var candidates := npcs if zone == "village" else forest_npcs
+    var candidates := npcs if zone == "village" else (ruins_npcs if zone == "ruins" else forest_npcs)
     var nearest: Dictionary = {}
     var best := 76.0
     for npc in candidates:
@@ -385,7 +387,7 @@ func _win_battle() -> void:
 
 func _draw() -> void:
     var view := get_viewport_rect().size
-    var world := Vector2(WORLD_SIZE*TILE) if zone == "village" else Vector2(FOREST_SIZE*TILE)
+    var world := Vector2(WORLD_SIZE*TILE) if zone == "village" else (Vector2(RUINS_SIZE*TILE) if zone == "ruins" else Vector2(FOREST_SIZE*TILE))
     var camera := Vector2(
         clamp(player_pos.x - view.x/2, 0.0, maxf(0.0, world.x-view.x)),
         clamp(player_pos.y - view.y/2, 0.0, maxf(0.0, world.y-view.y))
@@ -393,6 +395,7 @@ func _draw() -> void:
     draw_set_transform(-camera)
     _draw_ground()
     if zone == "village": _draw_village()
+    elif zone == "ruins": _draw_ruins()
     else: _draw_forest()
     _draw_people()
     _draw_arden()
@@ -405,10 +408,10 @@ func _draw() -> void:
 
 func _draw_ground() -> void:
     # Modular 32px ground tiles: restrained palette, crisp pixel clusters and deterministic variation.
-    var size := WORLD_SIZE if zone == "village" else FOREST_SIZE
-    var base := Color("#78995c") if zone == "village" else Color("#496f4d")
-    var mid := Color("#86a566") if zone == "village" else Color("#557b50")
-    var dark := Color("#58794d") if zone == "village" else Color("#385d43")
+    var size := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
+    var base := Color("#78995c") if zone == "village" else (Color("#77745d") if zone == "ruins" else Color("#496f4d"))
+    var mid := Color("#86a566") if zone == "village" else (Color("#8d876a") if zone == "ruins" else Color("#557b50"))
+    var dark := Color("#58794d") if zone == "village" else (Color("#4b5148") if zone == "ruins" else Color("#385d43"))
     for y in range(size.y):
         for x in range(size.x):
             var p := Vector2(x*TILE,y*TILE)
@@ -577,6 +580,22 @@ func _draw_forest() -> void:
     _draw_moss_patch(Vector2(570,1010),1.0)
     _draw_moss_patch(Vector2(1150,1120),0.8)
     _draw_moss_patch(Vector2(1800,430),0.9)
+
+func _draw_ruins() -> void:
+    _draw_path_poly([Vector2(560,0),Vector2(660,0),Vector2(660,760),Vector2(560,760)],Color("#9b8e70"))
+    _draw_path_poly([Vector2(160,330),Vector2(1060,330),Vector2(1060,420),Vector2(160,420)],Color("#9b8e70"))
+    for p in [Vector2(150,110),Vector2(760,110),Vector2(150,590),Vector2(760,590)]:
+        draw_rect(Rect2(p,Vector2(190,90)),Color("#3e4843"))
+        draw_rect(Rect2(p+Vector2(12,10),Vector2(166,70)),Color("#777b6c"))
+        for k in range(4): draw_rect(Rect2(p+Vector2(18+k*42,18),Vector2(5,54)),Color("#565e54"))
+    for p in [Vector2(430,230),Vector2(760,230),Vector2(430,500),Vector2(760,500)]:
+        draw_rect(Rect2(p,Vector2(34,64)),Color("#8c907e"))
+        draw_rect(Rect2(p+Vector2(5,8),Vector2(24,48)),Color("#a8a58b"))
+    draw_rect(Rect2(540,330,150,110),Color("#39433e"))
+    draw_rect(Rect2(552,340,126,90),Color("#8a866d"))
+    draw_rect(Rect2(580,360,70,50),Color("#4f6961"))
+    draw_colored_polygon(PackedVector2Array([Vector2(615,365),Vector2(640,390),Vector2(615,415),Vector2(590,390)]),Color("#d4c17b"))
+    draw_circle(Vector2(615,390),8+sin(world_time*2.0)*2.0,Color("#d9e8bb",0.7))
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
     # Shadow, timber frame and wall.
@@ -914,7 +933,7 @@ func _draw_flowers(pos: Vector2) -> void:
         draw_rect(Rect2(p+Vector2(3,3),Vector2(2,2)),Color("#72543a"))
 
 func _draw_people() -> void:
-    var list := npcs if zone == "village" else forest_npcs
+    var list := npcs if zone == "village" else (ruins_npcs if zone == "ruins" else forest_npcs)
     for i in range(list.size()):
         var npc: Dictionary = list[i]
         # Distinct silhouettes and clothing details make villagers readable at a glance.
