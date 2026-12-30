@@ -105,7 +105,7 @@ func _move_player(delta: float) -> void:
             _start_battle()
 
 func _blocked(pos: Vector2) -> bool:
-    var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else Vector2(FOREST_SIZE * TILE)
+    var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else (Vector2(RUINS_SIZE * TILE) if zone == "ruins" else Vector2(FOREST_SIZE * TILE))
     if pos.x < 8 or pos.y < 8 or pos.x > world_px.x - 24 or pos.y > world_px.y - 32:
         return true
     # Solid house footprints and large trunks.
@@ -1037,7 +1037,7 @@ func _draw_people() -> void:
         draw_string(ThemeDB.fallback_font,p+Vector2(-7,-10),npc.name,HORIZONTAL_ALIGNMENT_LEFT,80,10,Color("#fff1cc"))
 
 func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, residents: Array) -> Vector2:
-    var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else Vector2(FOREST_SIZE * TILE)
+    var world_px := Vector2(WORLD_SIZE * TILE) if zone == "village" else (Vector2(RUINS_SIZE * TILE) if zone == "ruins" else Vector2(FOREST_SIZE * TILE))
     var candidate := origin + offset
     candidate.x = clampf(candidate.x, 24.0, world_px.x - 48.0)
     candidate.y = clampf(candidate.y, 24.0, world_px.y - 52.0)
