@@ -98,7 +98,7 @@ func _move_player(delta: float) -> void:
         var encounter_distance := player_pos.distance_to(Vector2(20*TILE, 6*TILE))
         if encounter_distance > 88.0:
             encounter_armed = true
-        elif quest_stage >= 1 and encounter_armed and encounter_distance < 28.0 and not in_battle:
+        elif quest_stage >= 3 and encounter_armed and encounter_distance < 28.0 and not in_battle:
             encounter_armed = false
             _start_battle()
 
@@ -211,15 +211,28 @@ func _talk(npc: Dictionary) -> void:
         if quest_stage == 0:
             quest_stage = 1
             dialog_text = "Арден, хорошо, что ты пришёл. На восточной тропе появился странный слизень. Найди его в Шепчущем лесу и возвращайся."
+        elif quest_stage == 1:
+            dialog_text = "Слизень прячется на поляне к востоку от входа в лес. Будь осторожен: он раздувается перед сильной атакой."
+        elif quest_stage == 2:
+            quest_stage = 3
+            dialog_text = "Ты вернулся! Значит, лесная тропа снова открыта. Но следы указывают на древние руины за северной чащей. Поговори с Эйрой — она знает старые предания."
+            message = "Глава I: лесная тропа очищена. Поговори с Эйрой."
         else:
-            dialog_text = "Слизень прячется на поляне к востоку от входа в лес. Ищи его среди деревьев."
+            dialog_text = "Лесная тропа открыта, но в чаще всё ещё встречаются опасные существа. Эйра поможет разобраться с тайной руин."
     elif name == "Эйра":
-        dialog_text = "Руины на севере хранят старую тайну. Я пока останусь здесь."
-        if quest_stage >= 2:
+        if quest_stage >= 3:
             companion_eira = true
-            dialog_text = "Я пойду с тобой, Арден. Вместе мы найдём ответы."
+            dialog_text = "Я обещала остаться в деревне, пока путь не станет безопаснее. Ты сдержал слово, Арден. Теперь я присоединяюсь к тебе. В руинах на севере скрыта история нашего королевства."
+        else:
+            dialog_text = "Руины на севере хранят старую тайну. Сначала помоги деревне и очисти восточную тропу."
     elif name == "Торен":
-        dialog_text = "Дорога в лес стала опасной. Береги себя."
+        dialog_text = "Я чиню снаряжение и продаю припасы. Когда соберёшь немного золота, загляни ко мне."
+    elif name == "Орин":
+        dialog_text = "Старые деревья помнят дорогу к руинам. Ищи камни с вырезанным знаком короны."
+    elif name == "Тарен":
+        dialog_text = "Не шуми у пруда. Терновые огоньки слетаются на резкие звуки и яркий свет."
+    elif name == "Сава":
+        dialog_text = "Под корнями есть проходы, которых не видно с тропы. Мох растёт гуще там, где земля хранит воду."
     else:
         dialog_text = "%s: В Лунном Ручье всегда найдётся работа и добрая история." % name
     dialog_open = true
@@ -353,7 +366,8 @@ func _battle_action(action: String) -> void:
 func _win_battle() -> void:
     in_battle = false
     guarding = false
-    quest_stage = maxi(quest_stage, 2)
+    if enemy_kind == "slime" and quest_stage == 1:
+        quest_stage = 2
     gold += enemy_gold_reward
     arden_exp += enemy_exp_reward
     var level_messages: Array[String] = []
@@ -366,7 +380,8 @@ func _win_battle() -> void:
         spirit = mini(10, spirit + 2)
         level_messages.append("Уровень %d!" % arden_level)
     var level_message := " " + " ".join(level_messages) if not level_messages.is_empty() else ""
-    message = "%s побеждён! +%d золота, +%d опыта.%s Вернись к Мэре." % [enemy_name,enemy_gold_reward,enemy_exp_reward,level_message]
+    var return_hint := " Вернись к Мэре." if quest_stage == 2 else ""
+    message = "%s побеждён! +%d золота, +%d опыта.%s%s" % [enemy_name,enemy_gold_reward,enemy_exp_reward,level_message,return_hint]
 
 func _draw() -> void:
     var view := get_viewport_rect().size
