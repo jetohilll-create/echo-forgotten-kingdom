@@ -2,6 +2,8 @@ extends Node2D
 
 const ARDEN_WALK_ATLAS := preload("res://assets/arden_directional_atlas_game_opt.png")
 var arden_walk_atlas: Texture2D
+var arden_frame_bounds: Array[Rect2i] = []
+var arden_row_pivots: Array[Vector2] = []
 const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
 const GRASS_TILE_TEXTURE := preload("res://assets/grass_tile_prepared.png")
 const EXTRACTED_WORLD_SPRITES := preload("res://assets/world_sprites.png")
@@ -107,6 +109,7 @@ var ruins_npcs := [{"name":"Эхо Стража", "kind":"guardian", "pos":Vecto
 func _ready() -> void:
     get_window().title = "Эхо Забытого Королевства — Godot"
     arden_walk_atlas = ARDEN_WALK_ATLAS
+    _cache_arden_frame_alignment()
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -822,11 +825,35 @@ func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, reside
             return origin
     return candidate
 
+func _cache_arden_frame_alignment() -> void:
+    # Cache each frame's non-transparent bounds and a shared bottom-centre
+    # pivot per direction. This removes tiny atlas-cropping offsets between
+    # walking frames without altering the approved artwork or its proportions.
+    arden_frame_bounds.clear()
+    arden_row_pivots.clear()
+    var cell_size := Vector2i(
+        int(arden_walk_atlas.get_width() / 4),
+        int(arden_walk_atlas.get_height() / 4)
+    )
+    var atlas_image := arden_walk_atlas.get_image()
+    for row in range(4):
+        var row_bounds := Rect2i()
+        for frame_index in range(4):
+            var cell_origin := Vector2i(frame_index * cell_size.x, row * cell_size.y)
+            var frame_image := atlas_image.get_region(Rect2i(cell_origin, cell_size))
+            var used := frame_image.get_used_rect()
+            if used.size == Vector2i.ZERO:
+                used = Rect2i(Vector2i.ZERO, cell_size)
+            arden_frame_bounds.append(used)
+            row_bounds = row_bounds.merge(used) if frame_index > 0 else used
+        arden_row_pivots.append(Vector2(
+            float(row_bounds.position.x) + float(row_bounds.size.x) * 0.5,
+            float(row_bounds.position.y + row_bounds.size.y)
+        ))
+
 func _draw_arden() -> void:
-    if arden_walk_atlas == null:
+    if arden_walk_atlas == null or arden_frame_bounds.size != 16:
         return
-    # The approved directional sheet is a 4x4 atlas. Use the real cell size;
-    # the old 64x72 source rectangle sampled only a tiny corner of each frame.
     # Row order: front/down, back/up, left, right.
     var frame := int(floor(world_time * 8.0)) % 4 if player_moving else 0
     var row := 0
@@ -834,16 +861,18 @@ func _draw_arden() -> void:
         row = 2 if facing.x < 0.0 else 3
     elif facing.y < 0.0:
         row = 1
+
     var cell_size := Vector2(
         float(arden_walk_atlas.get_width()) / 4.0,
         float(arden_walk_atlas.get_height()) / 4.0
     )
-    var source := Rect2(Vector2(frame, row) * cell_size, cell_size)
-    # Keep the atlas cell aspect ratio exactly; scale uniformly without stretching.
-    var destination_width := 104.0
-    var destination_height := destination_width * cell_size.y / cell_size.x
-    var destination_size := Vector2(destination_width, destination_height)
-    var destination_origin := player_pos - Vector2(destination_width * 0.5, destination_height * 0.5)
+    var cell_origin := Vector2(frame, row) * cell_size
+    var bounds := arden_frame_bounds[row * 4 + frame]
+    var scale_factor := 104.0 / cell_size.x
+    var source := Rect2(cell_origin + Vector2(bounds.position), Vector2(bounds.size))
+    var destination_size := Vector2(bounds.size) * scale_factor
+    var pivot := arden_row_pivots[row] * scale_factor
+    var destination_origin := player_pos - pivot + Vector2(bounds.position) * scale_factor
     draw_texture_rect_region(
         arden_walk_atlas,
         Rect2(destination_origin, destination_size),
