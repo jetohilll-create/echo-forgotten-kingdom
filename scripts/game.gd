@@ -1,6 +1,6 @@
 extends Node2D
 
-const ARDEN_WALK_ATLAS := preload("res://assets/arden_walk_atlas_approved.webp")
+const ARDEN_WALK_ATLAS := preload("res://assets/arden_directional_atlas_game_opt.png")
 var arden_walk_atlas: Texture2D
 const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
 const GRASS_TILE_TEXTURE := preload("res://assets/grass_tile_prepared.png")
