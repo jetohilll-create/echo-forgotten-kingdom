@@ -506,41 +506,39 @@ func _draw_ground() -> void:
             )
 
 func _draw_village() -> void:
-    # A smaller, legible village plan: narrow lanes, compact square and yards.
+    # Compact village lanes: prepared dirt-edge tiles form narrow, readable paths.
     _draw_path_poly([
-        Vector2(420,0), Vector2(468,0), Vector2(468,330), Vector2(492,360),
-        Vector2(492,760), Vector2(444,760), Vector2(444,378), Vector2(420,344)
+        Vector2(432,0), Vector2(496,0), Vector2(496,760),
+        Vector2(432,760)
     ], Color("#b99a70"))
     _draw_path_poly([
-        Vector2(0,420), Vector2(1280,420), Vector2(1280,468), Vector2(0,468)
+        Vector2(0,400), Vector2(1280,400), Vector2(1280,464),
+        Vector2(0,464)
     ], Color("#b99a70"))
-    # Market square is a modest widened junction, not a giant empty slab.
+    # A small central square connects the lanes without swallowing the village.
     _draw_path_poly([
-        Vector2(492,390), Vector2(820,390), Vector2(850,414), Vector2(850,510),
-        Vector2(820,534), Vector2(492,510), Vector2(472,486), Vector2(472,414)
+        Vector2(496,384), Vector2(672,384), Vector2(704,416),
+        Vector2(704,512), Vector2(672,544), Vector2(496,544),
+        Vector2(464,512), Vector2(464,416)
     ], Color("#c5a77c"))
-    for p in [Vector2(402,370),Vector2(470,370),Vector2(470,520),Vector2(402,520),
-        Vector2(820,410),Vector2(820,500)]:
-        _draw_stone(p)
 
-    # Houses are set back from the lane and kept fully inside the visible world.
+    # Houses sit in separate yards, with clear doorways and walkable frontage.
     _draw_house(Vector2(40,45), Color("#8d493d"), Color("#d6b77d"))
     _draw_house(Vector2(565,38), Color("#4d6574"), Color("#c7b17e"))
     _draw_house(Vector2(930,210), Color("#78523c"), Color("#d2b87e"))
     _draw_house(Vector2(1030,610), Color("#6d5948"), Color("#c8b27f"))
     _draw_house(Vector2(55,650), Color("#55734f"), Color("#c9b57f"))
 
-    # Central well, market stall and village notice board.
-    _draw_well(Vector2(275,205))
-    _draw_stall(Vector2(535,300))
-    _draw_notice_board(Vector2(610,555))
-    _draw_bench(Vector2(705,555))
-    _draw_bench(Vector2(790,555))
-    _draw_lamp(Vector2(530,365))
-    _draw_lamp(Vector2(865,520))
+    # Market props use the prepared object atlas and stay clear of the main lane.
+    _draw_stall(Vector2(560,280))
+    _draw_well(Vector2(250,220))
+    _draw_notice_board(Vector2(610,570))
+    _draw_bench(Vector2(760,560))
+    _draw_lamp(Vector2(520,360))
+    _draw_lamp(Vector2(850,520))
     _draw_lamp(Vector2(360,555))
 
-    # Trees frame the settlement while leaving roads and house fronts open.
+    # Trees frame the settlement; no foliage overlaps house roofs or road junctions.
     for p in [Vector2(150,170),Vector2(760,145),Vector2(1135,150),
         Vector2(1135,700),Vector2(95,720),Vector2(850,735),Vector2(285,690)]:
         _draw_tree(p,false)
@@ -551,23 +549,17 @@ func _draw_village() -> void:
         Vector2(1130,350),Vector2(140,560),Vector2(750,760)]:
         _draw_bush(p)
 
-    # Vegetable beds sit in a fenced yard away from the central walkway.
-    _draw_fence_rect(Rect2(900,390,150,92))
-    # Vegetable beds are omitted until a prepared sprite is assigned.
-
+    # Small yards and village details.
+    _draw_fence_rect(Rect2(900,390,128,64))
     _draw_woodpile(Vector2(1070,300))
-    _draw_laundry(Vector2(650,690))
     _draw_cart(Vector2(600,485))
     _draw_pot(Vector2(870,330),Color("#d77b79"))
     _draw_pot(Vector2(960,590),Color("#e7c56e"))
-    _draw_fence_rect(Rect2(55,610,155,90))
-    _draw_fence_rect(Rect2(1080,570,150,110))
-    for p in [Vector2(245,105),Vector2(245,128),Vector2(690,90),
-        Vector2(980,275),Vector2(1002,275),Vector2(85,755)]:
-        _draw_bush(p)
-    _draw_fence_rect(Rect2(235,72,90,54))
-    _draw_fence_rect(Rect2(690,185,112,48))
-    _draw_pond(Vector2(65,180),Vector2(125,75))
+    _draw_fence_rect(Rect2(55,610,128,64))
+    _draw_fence_rect(Rect2(1080,570,128,64))
+    _draw_fence_rect(Rect2(235,72,128,48))
+    _draw_fence_rect(Rect2(690,185,128,48))
+
 func _draw_forest() -> void:
     # Forest paths branch between clearings rather than forming a single cross.
     _draw_path_poly([
