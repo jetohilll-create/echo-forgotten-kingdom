@@ -78,27 +78,29 @@ func _capture_scenes() -> void:
             push_error("CI video: failed to save " + frame_path)
             quit(1)
             return
-    # Dedicated walk-cycle capture: keep movement input active so the
-    # same four directional arm/leg poses are exercised in the real game loop.
+    # Capture Arden moving in all four approved directions in the live Godot scene.
     scene.set("zone", "village")
     scene.set("in_battle", false)
     scene.set("dialog_open", false)
-    scene.set("player_pos", Vector2(640, 800))
-    scene.set("touch_vector", Vector2.RIGHT)
+    scene.set("player_pos", Vector2(640, 450))
     var walk_dir := output_dir.path_join("walk_video_frames")
     DirAccess.make_dir_recursive_absolute(walk_dir)
     var walk_fps := 12
-    for frame in range(walk_fps * 4):
-        scene.set("world_time", float(frame) / float(walk_fps))
-        await process_frame
-        var walk_viewport: Viewport = root.get_viewport()
-        var walk_image: Image = walk_viewport.get_texture().get_image()
-        var walk_path := walk_dir.path_join("frame_%04d.png" % frame)
-        var walk_error := walk_image.save_png(walk_path)
-        if walk_error != OK:
-            push_error("CI walk video: failed to save " + walk_path)
-            quit(1)
-            return
+    var directions := [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
+    for direction_index in range(directions.size()):
+        scene.set("touch_vector", directions[direction_index])
+        for frame_in_direction in range(walk_fps):
+            var frame := direction_index * walk_fps + frame_in_direction
+            scene.set("world_time", float(frame) / float(walk_fps))
+            await process_frame
+            var walk_viewport: Viewport = root.get_viewport()
+            var walk_image: Image = walk_viewport.get_texture().get_image()
+            var walk_path := walk_dir.path_join("frame_%04d.png" % frame)
+            var walk_error := walk_image.save_png(walk_path)
+            if walk_error != OK:
+                push_error("CI walk video: failed to save " + walk_path)
+                quit(1)
+                return
     scene.set("touch_vector", Vector2.ZERO)
     print("CI screenshots, battle video and Arden walk-cycle frames saved.")
     quit(0)
