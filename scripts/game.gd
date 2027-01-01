@@ -7,6 +7,8 @@ var arden_row_pivots: Array[Vector2] = []
 const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
 const GRASS_TILE_TEXTURE := preload("res://assets/grass_tile_prepared.png")
 const GRASS_ONLY_TILES := preload("res://assets/grass_only_tiles_32x32.png")
+# GRASS_RARE_DETAILS: cell 0 = flowers, cell 1 = stones; never use as base ground.
+const GRASS_RARE_DETAILS := preload("res://assets/grass_rare_details_32x32.png")
 const EXTRACTED_WORLD_SPRITES := preload("res://assets/world_sprites.png")
 const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
 const WORLD_OBJECT_ATLAS := preload("res://assets/world_object_sprite_atlas.svg")
@@ -505,15 +507,22 @@ func _draw_ground() -> void:
         for x in range(0, int(world_size.x), GRASS_TILE_SIZE):
             # GRASS_ONLY_TILES: grass-only atlas (8 variants, 32x32 each).
             # Never use path, dirt, flower, edge, or prop cells as base ground.
-            var tile_index := posmod(int(x / GRASS_TILE_SIZE) * 3 + int(y / GRASS_TILE_SIZE) * 5, 8)
-            var source := Rect2(tile_index * GRASS_TILE_SIZE, 0, GRASS_TILE_SIZE, GRASS_TILE_SIZE)
-            draw_texture_rect_region(
-                GRASS_ONLY_TILES,
-                Rect2(Vector2(x, y), Vector2(GRASS_TILE_SIZE, GRASS_TILE_SIZE)),
-                source,
-                Color.WHITE,
-                false
-            )
+            var cell_x := int(x / GRASS_TILE_SIZE)
+            var cell_y := int(y / GRASS_TILE_SIZE)
+            # Spatial hash removes the old diagonal bands and spreads variants naturally.
+            var tile_hash := absi((cell_x * 73856093) ^ (cell_y * 19349663))
+            var detail_roll := posmod(tile_hash, 89)
+            var destination := Rect2(Vector2(x, y), Vector2(GRASS_TILE_SIZE, GRASS_TILE_SIZE))
+            if detail_roll == 0:
+                draw_texture_rect_region(GRASS_RARE_DETAILS, destination, Rect2(0, 0, 32, 32), Color.WHITE, false)
+            elif detail_roll == 1:
+                draw_texture_rect_region(GRASS_RARE_DETAILS, destination, Rect2(32, 0, 32, 32), Color.WHITE, false)
+            else:
+                var tile_index := posmod(tile_hash / 89, 8)
+                var source := Rect2(tile_index * GRASS_TILE_SIZE, 0, GRASS_TILE_SIZE, GRASS_TILE_SIZE)
+                # Tiny overlap hides hairline seams; source artwork remains untouched.
+                destination.size += Vector2.ONE
+                draw_texture_rect_region(GRASS_ONLY_TILES, destination, source, Color.WHITE, false)
 
 func _draw_village() -> void:
     # Compact village lanes: prepared dirt-edge tiles form narrow, readable paths.
