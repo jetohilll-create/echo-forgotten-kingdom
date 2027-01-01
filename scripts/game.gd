@@ -843,13 +843,11 @@ func _draw_arden() -> void:
         float(arden_walk_atlas.get_height()) / 4.0
     )
     var source := Rect2(Vector2(frame, row) * cell_size, cell_size)
-    # Scale Arden up to match the approved village reference: he must read
-    # as the main hero, not a tiny NPC-sized sprite.
-    # Keep the approved atlas cell aspect ratio (32 x 42.75); never stretch Arden.
-    var destination_size := Vector2(90.0, 120.0)
+    # Preserve the previously approved in-game scale; do not resize the character.
+    var destination_size := Vector2(80.0, 120.0)
     draw_texture_rect_region(
         arden_walk_atlas,
-        Rect2(player_pos + Vector2(-45.0, -60.0), destination_size),
+        Rect2(player_pos + Vector2(-40.0, -60.0), destination_size),
         source,
         Color.WHITE,
         false
