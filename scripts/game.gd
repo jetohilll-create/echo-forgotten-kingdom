@@ -475,6 +475,7 @@ func _win_battle() -> void:
 
 func _draw() -> void:
     var view := get_viewport_rect().size
+    # Sprite-only world renderer. Procedural primitives below are confined to HUD/touch UI.
     # Slightly elevated three-quarter world camera: compress world depth while
     # keeping sprites crisp and the HUD at native screen scale.
     const WORLD_DEPTH_SCALE := 0.86
@@ -499,7 +500,7 @@ func _draw() -> void:
         _draw_touch_controls(view)
 
 func _draw_ground() -> void:
-    # Repeat the prepared 32x32 grass tile at native size across the full world.
+    # World ground is sprite-only: every cell is copied from the authored grass atlases.
     var world_tiles := WORLD_SIZE if zone == "village" else (RUINS_SIZE if zone == "ruins" else FOREST_SIZE)
     var world_size := Vector2(world_tiles * TILE)
     const GRASS_TILE_SIZE := 32
@@ -526,16 +527,16 @@ func _draw_ground() -> void:
 
 func _draw_village() -> void:
     # Compact village lanes: prepared dirt-edge tiles form narrow, readable paths.
-    _draw_path_poly([
+    _draw_sprite_path([
         Vector2(432,0), Vector2(496,0), Vector2(496,760),
         Vector2(432,760)
     ], Color("#b99a70"))
-    _draw_path_poly([
+    _draw_sprite_path([
         Vector2(0,400), Vector2(1280,400), Vector2(1280,464),
         Vector2(0,464)
     ], Color("#b99a70"))
     # A small central square connects the lanes without swallowing the village.
-    _draw_path_poly([
+    _draw_sprite_path([
         Vector2(496,384), Vector2(672,384), Vector2(704,416),
         Vector2(704,512), Vector2(672,544), Vector2(496,544),
         Vector2(464,512), Vector2(464,416)
@@ -581,16 +582,16 @@ func _draw_village() -> void:
 
 func _draw_forest() -> void:
     # Forest paths branch between clearings rather than forming a single cross.
-    _draw_path_poly([
+    _draw_sprite_path([
         Vector2(0,420),Vector2(1920,420),Vector2(1920,500),Vector2(0,500)
     ],Color("#987a55"))
-    _draw_path_poly([
+    _draw_sprite_path([
         Vector2(255,450),Vector2(345,450),Vector2(345,1040),Vector2(255,1040)
     ],Color("#987a55"))
-    _draw_path_poly([
+    _draw_sprite_path([
         Vector2(280,930),Vector2(1390,930),Vector2(1390,1015),Vector2(280,1015)
     ],Color("#987a55"))
-    _draw_path_poly([
+    _draw_sprite_path([
         Vector2(1000,460),Vector2(1090,460),Vector2(1090,800),Vector2(1000,800)
     ],Color("#987a55"))
     for p in [Vector2(90,115),Vector2(330,145),Vector2(1390,170),Vector2(1600,370),
@@ -634,9 +635,10 @@ func _draw_ruins() -> void:
     _draw_world_sprite(22, Vector2(540,330), Vector2(150,110))
     _draw_world_sprite(22, Vector2(580,360), Vector2(70,50))
 
-func _draw_path_poly(points: Array, base_color: Color) -> void:
-    # Build a fine 32px mask from the authored path polygon and choose the
-    # matching prepared dirt/grass-edge sprite for each cell.
+func _draw_sprite_path(points: Array, _base_color: Color) -> void:
+    # The polygon is layout data only: it determines which prepared atlas cell
+    # belongs at each location. No polygon, fill, line, or texture is generated.
+    # Every visible path pixel comes from an authored sprite in GROUND_SPRITE_ATLAS.
     if points.size() < 3:
         return
     var min_x := INF
