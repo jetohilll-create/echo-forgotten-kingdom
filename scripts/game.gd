@@ -6,7 +6,7 @@ var arden_frame_bounds: Array[Rect2i] = []
 var arden_row_pivots: Array[Vector2] = []
 const GROUND_SPRITE_ATLAS := preload("res://assets/ground_sprite_atlas.svg")
 const GRASS_TILE_TEXTURE := preload("res://assets/grass_tile_prepared.png")
-const VILLAGE_GROUND_TILES := preload("res://assets/village_ground_tiles.png")
+const GRASS_ONLY_TILES := preload("res://assets/grass_only_tiles_32x32.png")
 const EXTRACTED_WORLD_SPRITES := preload("res://assets/world_sprites.png")
 const TREE_SPRITE_ATLAS := preload("res://assets/tree_sprite_atlas.svg")
 const WORLD_OBJECT_ATLAS := preload("res://assets/world_object_sprite_atlas.svg")
@@ -503,12 +503,12 @@ func _draw_ground() -> void:
     const GRASS_TILE_SIZE := 32
     for y in range(0, int(world_size.y), GRASS_TILE_SIZE):
         for x in range(0, int(world_size.x), GRASS_TILE_SIZE):
-            # Use the newly integrated prepared ground atlas. Deterministic
-            # variation keeps the grass natural while every tile remains authored art.
+            # GRASS_ONLY_TILES: grass-only atlas (8 variants, 32x32 each).
+            # Never use path, dirt, flower, edge, or prop cells as base ground.
             var tile_index := posmod(int(x / GRASS_TILE_SIZE) * 3 + int(y / GRASS_TILE_SIZE) * 5, 8)
             var source := Rect2(tile_index * GRASS_TILE_SIZE, 0, GRASS_TILE_SIZE, GRASS_TILE_SIZE)
             draw_texture_rect_region(
-                VILLAGE_GROUND_TILES,
+                GRASS_ONLY_TILES,
                 Rect2(Vector2(x, y), Vector2(GRASS_TILE_SIZE, GRASS_TILE_SIZE)),
                 source,
                 Color.WHITE,
