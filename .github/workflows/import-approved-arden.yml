@@ -1,0 +1,37 @@
+name: Import approved Arden sprite sheets
+on:
+  push:
+    paths:
+      - ".sprite-upload/READY"
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble approved sprite sheets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          for name in arden_back arden_front arden_side; do
+            cat .sprite-upload/${name}.*.txt | base64 -d > assets/${name}_approved.webp
+            test -s assets/${name}_approved.webp
+          done
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for p in Path("assets").glob("arden_*_approved.webp"):
+              im=Image.open(p)
+              im.verify()
+              print(p, "verified")
+          PY
+      - name: Commit imported sprites and clean transfer chunks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf .sprite-upload
+          git add assets/arden_*_approved.webp .sprite-upload
+          git commit -m "Import approved Arden walking sprite sheets"
+          git push
