@@ -871,8 +871,10 @@ func _draw_arden() -> void:
     var scale_factor := 104.0 / cell_size.x
     var source := Rect2(cell_origin + Vector2(bounds.position), Vector2(bounds.size))
     var destination_size := Vector2(bounds.size) * scale_factor
-    var pivot := arden_row_pivots[row] * scale_factor
-    var destination_origin := player_pos - pivot + Vector2(bounds.position) * scale_factor
+    # Align each cropped frame by its own visible bottom-centre.
+    # This removes the per-cell atlas offset directly; artwork and frame timing stay unchanged.
+    var frame_anchor := Vector2(float(bounds.size.x) * 0.5, float(bounds.size.y))
+    var destination_origin := player_pos - frame_anchor * scale_factor
     draw_texture_rect_region(
         arden_walk_atlas,
         Rect2(destination_origin, destination_size),
