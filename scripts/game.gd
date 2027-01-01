@@ -829,15 +829,28 @@ func _npc_safe_position(origin: Vector2, offset: Vector2, npc_index: int, reside
 func _draw_arden() -> void:
     if arden_walk_atlas == null:
         return
-    # Approved 4x4 atlas: rows are down, left, right, up; four frames per direction.
+    # The approved directional sheet is a 4x4 atlas. Use the real cell size;
+    # the old 64x72 source rectangle sampled only a tiny corner of each frame.
+    # Row order: front/down, back/up, left, right.
     var frame := int(floor(world_time * 8.0)) % 4 if player_moving else 0
     var row := 0
     if absf(facing.x) > absf(facing.y):
-        row = 1 if facing.x < 0.0 else 2
+        row = 2 if facing.x < 0.0 else 3
     elif facing.y < 0.0:
-        row = 3
-    var source := Rect2(frame * 64, row * 72, 64, 72)
-    draw_texture_rect_region(arden_walk_atlas, Rect2(player_pos + Vector2(-16, -34), Vector2(64, 72)), source, Color.WHITE, false)
+        row = 1
+    var cell_size := Vector2(
+        float(arden_walk_atlas.get_width()) / 4.0,
+        float(arden_walk_atlas.get_height()) / 4.0
+    )
+    var source := Rect2(Vector2(frame, row) * cell_size, cell_size)
+    var destination_size := Vector2(64.0, 85.0)
+    draw_texture_rect_region(
+        arden_walk_atlas,
+        Rect2(player_pos + Vector2(-16.0, -42.0), destination_size),
+        source,
+        Color.WHITE,
+        false
+    )
 
 func _draw_hud(view: Vector2) -> void:
     draw_rect(Rect2(12,12,300,76),Color("#17231e",0.88))
