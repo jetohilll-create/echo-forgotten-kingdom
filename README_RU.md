@@ -12,3 +12,6 @@
 ## Проверка
 Выполнена статическая проверка внутренних вызовов GDScript. Фактический запуск и визуальный рендеринг
 в этой среде не подтверждены, так как Godot не установлен.
+
+
+<!-- Trigger fresh Godot screenshot validation for Arden atlas aspect-ratio fix. -->
