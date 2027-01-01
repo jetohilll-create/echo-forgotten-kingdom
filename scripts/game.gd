@@ -843,10 +843,12 @@ func _draw_arden() -> void:
         float(arden_walk_atlas.get_height()) / 4.0
     )
     var source := Rect2(Vector2(frame, row) * cell_size, cell_size)
-    var destination_size := Vector2(64.0, 85.0)
+    # Keep Arden at the established in-game footprint (64x72); the source
+    # atlas cell is taller, but must not enlarge the character on screen.
+    var destination_size := Vector2(64.0, 72.0)
     draw_texture_rect_region(
         arden_walk_atlas,
-        Rect2(player_pos + Vector2(-16.0, -42.0), destination_size),
+        Rect2(player_pos + Vector2(-16.0, -36.0), destination_size),
         source,
         Color.WHITE,
         false
