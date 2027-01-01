@@ -845,10 +845,10 @@ func _draw_arden() -> void:
     var source := Rect2(Vector2(frame, row) * cell_size, cell_size)
     # Scale Arden up to match the approved village reference: he must read
     # as the main hero, not a tiny NPC-sized sprite.
-    var destination_size := Vector2(80.0, 96.0)
+    var destination_size := Vector2(80.0, 120.0)
     draw_texture_rect_region(
         arden_walk_atlas,
-        Rect2(player_pos + Vector2(-20.0, -48.0), destination_size),
+        Rect2(player_pos + Vector2(-40.0, -60.0), destination_size),
         source,
         Color.WHITE,
         false
