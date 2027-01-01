@@ -32,6 +32,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf .sprite-upload
-          git add assets/arden_*_approved.webp .sprite-upload
+          git add -A assets .sprite-upload
           git commit -m "Import approved Arden walking sprite sheets"
           git push
