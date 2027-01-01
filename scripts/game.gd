@@ -852,7 +852,7 @@ func _cache_arden_frame_alignment() -> void:
         ))
 
 func _draw_arden() -> void:
-    if arden_walk_atlas == null or arden_frame_bounds.size != 16:
+    if arden_walk_atlas == null or arden_frame_bounds.size() != 16:
         return
     # Row order: front/down, back/up, left, right.
     var frame := int(floor(world_time * 8.0)) % 4 if player_moving else 0
