@@ -844,7 +844,7 @@ func _draw_arden() -> void:
     )
     var source := Rect2(Vector2(frame, row) * cell_size, cell_size)
     # Keep the atlas cell aspect ratio exactly; scale uniformly without stretching.
-    var destination_width := 80.0
+    var destination_width := 104.0
     var destination_height := destination_width * cell_size.y / cell_size.x
     var destination_size := Vector2(destination_width, destination_height)
     var destination_origin := player_pos - Vector2(destination_width * 0.5, destination_height * 0.5)
