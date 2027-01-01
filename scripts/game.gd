@@ -673,15 +673,19 @@ func _draw_lamp(pos: Vector2) -> void:
     _draw_world_sprite(5, pos, Vector2(32,48))
 
 func _draw_house(pos: Vector2, roof: Color, wall: Color) -> void:
-    var sprite := 4
-    if roof == Color("#4d6574"): sprite = 5
-    elif roof == Color("#55734f"): sprite = 6
-    elif roof == Color("#6d5948"): sprite = 5
-    _draw_extracted_sprite(sprite, pos, Vector2(150,132))
+    # Houses use the dedicated 8x4 prepared object atlas (128px cells).
+    var sprite := 0
+    if roof == Color("#4d6574"): sprite = 1
+    elif roof == Color("#55734f"): sprite = 2
+    elif roof == Color("#6d5948"): sprite = 3
+    _draw_world_sprite(sprite, pos, Vector2(150,132))
 
 func _draw_tree(pos: Vector2, dark: bool) -> void:
-    var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 3)
-    _draw_extracted_sprite(variant, pos, Vector2(116,132))
+    # Trees use their own 4x1 prepared atlas; the old 48px extracted
+    # sprite sheet sampled unrelated fragments and produced blocky patches.
+    var variant := posmod(int(pos.x * 3.0 + pos.y * 5.0), 4)
+    var source := Rect2(variant * 128, 0, 128, 128)
+    draw_texture_rect_region(TREE_SPRITE_ATLAS, Rect2(pos, Vector2(116,132)), source, Color.WHITE, false)
 
 func _draw_bush(pos: Vector2) -> void:
     _draw_ground_sprite(3, pos, Vector2(64,64))
