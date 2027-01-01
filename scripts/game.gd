@@ -551,12 +551,7 @@ func _draw_village() -> void:
 
     # Vegetable beds sit in a fenced yard away from the central walkway.
     _draw_fence_rect(Rect2(900,390,150,92))
-    for row in range(3):
-        for col in range(6):
-            var bed := Vector2(914+col*21,404+row*20)
-            draw_rect(Rect2(bed,Vector2(14,9)),Color("#765337"))
-            draw_rect(Rect2(bed+Vector2(3,-3),Vector2(8,5)),
-                [Color("#7da45c"),Color("#91ad58"),Color("#b7a24f")][(row+col)%3])
+    # Vegetable beds are omitted until a prepared sprite is assigned.
 
     _draw_woodpile(Vector2(1070,300))
     _draw_laundry(Vector2(650,690))
@@ -876,125 +871,56 @@ func _draw_dialog(view: Vector2) -> void:
     draw_string(ThemeDB.fallback_font,Vector2(view.x-220,view.y-68),"E / Enter — продолжить",HORIZONTAL_ALIGNMENT_RIGHT,180,12,Color("#d5bd79"))
 
 func _draw_battle(view: Vector2) -> void:
-    draw_rect(Rect2(0,0,view.x,view.y),Color("#111b1c",0.98))
-    draw_rect(Rect2(0,view.y*0.48,view.x,view.y*0.52),Color("#304b3b"))
-    var pulse := sin(world_time * 2.2) * 2.0
-    var arden_x := view.x * 0.36
-    var arden_y := view.y * 0.50
-    var lunge := 0.0
-    if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
-        lunge = 26.0 * (1.0 - battle_anim_time / (0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)))
-    draw_circle(Vector2(arden_x+44-lunge,arden_y+108),13.0,Color("#202c2a",0.58))
-    # Four-frame pixel-art attack pose cycle. The body remains anchored to one fixed canvas.
+    # Battle scenery and actors are rendered only from prepared sprite assets.
+    const TILE_SIZE := 32
+    for y in range(0, int(view.y), TILE_SIZE):
+        for x in range(0, int(view.x), TILE_SIZE):
+            draw_texture_rect(GRASS_TILE_TEXTURE, Rect2(Vector2(x, y), Vector2(TILE_SIZE, TILE_SIZE)), false)
+
+    var arden_x := view.x * 0.34
+    var arden_y := view.y * 0.46
     var arden_frame := 0
-    if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
-        var anim_duration := 0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)
-        var anim_progress := 1.0 - clampf(battle_anim_time / anim_duration,0.0,1.0)
+    if battle_anim_time > 0.0 and battle_anim_kind in ["hit", "heavy", "combo"]:
+        var duration := 0.9 if battle_anim_kind == "combo" else (0.62 if battle_anim_kind == "heavy" else 0.42)
+        var progress := 1.0 - clampf(battle_anim_time / duration, 0.0, 1.0)
         if battle_anim_kind == "combo":
-            # Jab left, jab right, uppercut, spinning kick.
-            var combo_frames := [1,2,4,5]
-            arden_frame = combo_frames[mini(3,int(anim_progress * 4.0))]
+            arden_frame = [1, 2, 4, 5][mini(3, int(progress * 4.0))]
         elif battle_anim_kind == "heavy":
-            arden_frame = 4 if anim_progress < 0.72 else 0
+            arden_frame = 4 if progress < 0.72 else 0
         else:
-            arden_frame = 1 if anim_progress < 0.5 else 0
-    draw_texture_rect(ARDEN_BATTLE_TEXTURES[arden_frame],Rect2(arden_x-lunge,arden_y,88,112),false)
-    # Subtle cloak flutter while waiting; brief fist-clap every five seconds.
-    if battle_anim_time <= 0.0:
-        var cloak_sway := sin(world_time * 1.7) * 2.0
-        draw_rect(Rect2(arden_x+9+cloak_sway,arden_y+69,5,13),Color("#536b3e"))
-        draw_rect(Rect2(arden_x+74-cloak_sway,arden_y+69,5,13),Color("#536b3e"))
-        if fposmod(battle_idle_time,5.0) < 0.32:
-            draw_rect(Rect2(arden_x+28,arden_y+65,12,9),Color("#ead6b4"))
-            draw_rect(Rect2(arden_x+48,arden_y+65,12,9),Color("#ead6b4"))
-            draw_rect(Rect2(arden_x+39,arden_y+66,10,7),Color("#b28d68"))
-    if battle_anim_time > 0.0 and battle_anim_kind in ["hit","heavy","combo"]:
-        var fist_x := arden_x + 80.0 - lunge
-        var fist_y := arden_y + 70.0
-        draw_rect(Rect2(fist_x,fist_y,20,16),Color("#ead6b4"))
-        draw_rect(Rect2(fist_x+3,fist_y+4,15,3),Color("#b28d68"))
-        if battle_anim_kind == "combo":
-            draw_circle(Vector2(view.x*0.61,view.y*0.56),18.0,Color("#f4d36c",0.45))
-            draw_circle(Vector2(view.x*0.64,view.y*0.52),11.0,Color("#fff0b0",0.65))
-    var slime_x := view.x * 0.67
-    var slime_y := view.y * 0.53
-    var enemy_bob := sin(world_time * 2.8) * 2.0
-    var slime_scale := 1.0 + pulse * 0.012
-    var enemy_lunge := 0.0
-    if enemy_charge:
-        slime_scale += 0.13
-        enemy_lunge = -7.0 + sin(world_time * 12.0) * 3.0
-    if battle_anim_time > 0.0 and battle_anim_kind == "enemy_blast":
-        slime_scale += 0.18
-        enemy_lunge = -24.0
-    slime_y += enemy_bob
-    var slime_size := Vector2(100,60) * slime_scale
-    # Enemies use dedicated atlas cells; animation changes scale/offset without redrawing anatomy.
+            arden_frame = 1 if progress < 0.5 else 0
+    draw_texture_rect(ARDEN_BATTLE_TEXTURES[arden_frame], Rect2(arden_x, arden_y, 112, 144), false)
+
     var enemy_cell := 0
     match enemy_kind:
         "slime": enemy_cell = 0
         "beetle": enemy_cell = 1
         "guardian": enemy_cell = 2
         "wisp": enemy_cell = 3
-    var enemy_width := 112.0
-    var enemy_height := 112.0
+    var enemy_size := Vector2(112, 112)
     if enemy_kind == "guardian":
-        enemy_width = 142.0
-        enemy_height = 142.0
+        enemy_size = Vector2(142, 142)
     elif enemy_kind == "wisp":
-        enemy_width = 100.0
-        enemy_height = 112.0
-    var enemy_rect := Rect2(slime_x + enemy_lunge - (enemy_width - 100.0) * 0.5, slime_y + 60.0 - enemy_height, enemy_width * slime_scale, enemy_height * slime_scale)
-    draw_texture_rect_region(ENEMY_SPRITE_ATLAS, enemy_rect, Rect2(enemy_cell * 128, 0, 128, 128), Color.WHITE, false)
-    if battle_flash > 0.0:
-        draw_rect(Rect2(slime_x-8,slime_y-8,116,76),Color("#fff1a8",0.32))
-    # Impact feedback: expanding shock ring and directional sparks.
-    if impact_timer > 0.0:
-        var impact_duration := 0.30 if impact_kind == "hit" else (0.42 if impact_kind == "heavy" else 0.58)
-        var impact_progress := 1.0 - impact_timer / impact_duration
-        var impact_radius := 13.0 + impact_progress * (28.0 if impact_kind == "heavy" else 21.0)
-        var impact_center := Vector2(slime_x + 50.0, slime_y + 28.0)
-        var impact_alpha := clampf(impact_timer * 3.4, 0.0, 1.0)
-        var impact_color := Color("#fff0a6", impact_alpha)
-        draw_arc(impact_center, impact_radius, 0.0, TAU, 12, impact_color, 3.0)
-        draw_line(impact_center + Vector2(-impact_radius-5,0), impact_center + Vector2(-impact_radius+3,0), impact_color, 3.0)
-        draw_line(impact_center + Vector2(impact_radius-3,0), impact_center + Vector2(impact_radius+5,0), impact_color, 3.0)
-        draw_line(impact_center + Vector2(0,-impact_radius-5), impact_center + Vector2(0,-impact_radius+3), impact_color, 3.0)
-        if impact_kind in ["heavy","combo"]:
-            draw_line(impact_center + Vector2(-18,-18), impact_center + Vector2(-29,-29), Color("#f4d36c",impact_alpha), 4.0)
-            draw_line(impact_center + Vector2(18,-12), impact_center + Vector2(30,-23), Color("#f4d36c",impact_alpha), 4.0)
-            draw_line(impact_center + Vector2(12,18), impact_center + Vector2(23,29), Color("#f4d36c",impact_alpha), 4.0)
+        enemy_size = Vector2(100, 112)
+    var enemy_pos := Vector2(view.x * 0.65, view.y * 0.48) - Vector2(enemy_size.x * 0.5, enemy_size.y)
+    draw_texture_rect_region(ENEMY_SPRITE_ATLAS, Rect2(enemy_pos, enemy_size), Rect2(enemy_cell * 128, 0, 128, 128), Color.WHITE, false)
 
-    if enemy_charge:
-        var charge_pulse := 8.0 + sin(world_time*9.0)*2.0
-        if enemy_kind == "beetle":
-            draw_arc(Vector2(slime_x+50,slime_y+27),35.0+charge_pulse,0.0,TAU,24,Color("#b8d47a"),3.0)
-            draw_rect(Rect2(slime_x+42,slime_y-15,16,7),Color("#e2d99a"))
-        elif enemy_kind == "wisp":
-            draw_circle(Vector2(slime_x+50,slime_y+25),charge_pulse+9.0,Color("#d6a5ed",0.48))
-            draw_circle(Vector2(slime_x+50,slime_y+25),charge_pulse,Color("#f5d7ff",0.75))
-        else:
-            draw_circle(Vector2(slime_x+50,slime_y-12),charge_pulse,Color("#f1e68b"))
+    # Text and status panels are interface elements, not world/character artwork.
     var py := view.y - 190.0
-    draw_rect(Rect2(18,py,view.x-36,172),Color("#17231e",0.96))
-    draw_string(ThemeDB.fallback_font,Vector2(34,py+25),
-        "АРДЕН  Ур.%d  HP %d/%d  Дух %d/10  Опыт %d/%d" % [arden_level,hp,max_hp,spirit,arden_exp,exp_to_next],
-        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,14,Color("#f4e5bf"))
-    draw_string(ThemeDB.fallback_font,Vector2(34,py+49),
-        "%s  HP %d/%d" % [enemy_name.to_upper(),enemy_hp,enemy_max_hp],
-        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,14,Color("#e5d28f"))
-    draw_string(ThemeDB.fallback_font,Vector2(34,py+78),battle_log,
-        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,13,Color("#e8d8b2"))
-    # Readable compact health bars: dark track + proportional fill.
-    var bar_width := minf(220.0,view.x*0.34)
-    draw_rect(Rect2(34,py+31,bar_width,7),Color("#35443a"))
-    draw_rect(Rect2(34,py+31,bar_width*clampf(float(hp)/float(max_hp),0.0,1.0),7),Color("#83b86a"))
-    draw_rect(Rect2(34,py+55,bar_width,7),Color("#35443a"))
-    draw_rect(Rect2(34,py+55,bar_width*clampf(float(enemy_hp)/float(enemy_max_hp),0.0,1.0),7),Color("#c46a52"))
-    if enemy_charge:
-        var warning_alpha := 0.72 + sin(world_time*10.0)*0.22
-        draw_rect(Rect2(view.x-190,py+12,156,26),Color("#6b342b",warning_alpha))
-        draw_string(ThemeDB.fallback_font,Vector2(view.x-180,py+30),"ОПАСНАЯ АТАКА!",HORIZONTAL_ALIGNMENT_LEFT,148,12,Color("#fff0c4"))
-    draw_string(ThemeDB.fallback_font,Vector2(34,py+139),
+    draw_rect(Rect2(18, py, view.x - 36, 172), Color("#17231e", 0.96))
+    draw_string(ThemeDB.fallback_font, Vector2(34, py + 25),
+        "АРДЕН  Ур.%d  HP %d/%d  Дух %d/10  Опыт %d/%d" % [arden_level, hp, max_hp, spirit, arden_exp, exp_to_next],
+        HORIZONTAL_ALIGNMENT_LEFT, view.x - 68, 14, Color("#f4e5bf"))
+    draw_string(ThemeDB.fallback_font, Vector2(34, py + 49),
+        "%s  HP %d/%d" % [enemy_name.to_upper(), enemy_hp, enemy_max_hp],
+        HORIZONTAL_ALIGNMENT_LEFT, view.x - 68, 14, Color("#e5d28f"))
+    draw_string(ThemeDB.fallback_font, Vector2(34, py + 78), battle_log,
+        HORIZONTAL_ALIGNMENT_LEFT, view.x - 68, 13, Color("#e8d8b2"))
+    var bar_width := minf(220.0, view.x * 0.34)
+    draw_rect(Rect2(34, py + 31, bar_width, 7), Color("#35443a"))
+    draw_rect(Rect2(34, py + 31, bar_width * clampf(float(hp) / float(max_hp), 0.0, 1.0), 7), Color("#83b86a"))
+    draw_rect(Rect2(34, py + 55, bar_width, 7), Color("#35443a"))
+    draw_rect(Rect2(34, py + 55, bar_width * clampf(float(enemy_hp) / float(enemy_max_hp), 0.0, 1.0), 7), Color("#c46a52"))
+    draw_string(ThemeDB.fallback_font, Vector2(34, py + 139),
         "E — Удар   1 — Зелье   2 — Защита   3 — Сильный удар   4 — Шквал",
-        HORIZONTAL_ALIGNMENT_LEFT,view.x-68,12,Color("#f4e5bf"))
+        HORIZONTAL_ALIGNMENT_LEFT, view.x - 68, 12, Color("#f4e5bf"))
